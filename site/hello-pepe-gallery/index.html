@@ -7,9 +7,9 @@
   <meta name="description" content="30 оригинальных рисунков Натальи Пастуховой. Архив уральской марки одежды Hello Pepe и каталог работ на бумаге">
   <title>Hello Pepe — оригиналы принтов Натальи Пастуховой</title>
   <link rel="preload" as="font" type="font/woff" href="assets/Rene-Regular.woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="catalog.js?v=3"></script>
-  <script defer src="app.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <script defer src="catalog.js?v=4"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -21,15 +21,13 @@
 </svg>
 <header>
   <nav class="bar" aria-label="Навигация">
-    <a class="home" href="#catalog">Каталог</a>
-    <a href="#archive">Архив<span class="wide"> марки</span></a>
+    <a class="home" href="#catalog">Каталог работ</a>
+    <a href="#archive">Архив марки</a>
     <button data-help>Как купить</button>
-    <a class="direct-contact" target="_blank" rel="noopener noreferrer" href="https://t.me/hello_pepe">Telegram <svg aria-hidden="true"><use href="#external"/></svg></a>
   </nav>
 </header>
 <main>
   <section class="intro" aria-labelledby="brand-title">
-    <button class="symbol" data-archive="1" aria-label="Рассмотреть оригинальный мешочек Hello Pepe"><img src="assets/hello-pepe-bag-cutout.webp" width="1135" height="1386" alt="Мешочек Hello Pepe"></button>
     <div class="mast">
       <h1 id="brand-title" lang="en"><img id="brand-symbol" src="assets/hello-pepe-script.svg" alt="Hello Pepe"></h1>
       <p>Оригиналы принтов Натальи Пастуховой</p>
@@ -38,7 +36,6 @@
       <p>Всё началось с восьми футболок на вечеринке в Екатеринбурге. Hello Pepe была маленькой маркой с уральским характером. Со временем она стала одним из символов города. Футболки и свитшоты увозили на память, отправляли друзьям по России и за границу</p>
       <p>Hello Pepe просуществовала больше десяти лет, до 2017 года. Недавно Наталья нашла оригиналы своих принтов. Все тридцать рисунков можно купить здесь</p>
     </div>
-    <button class="snapshot" data-archive="19" aria-label="Открыть архивный снимок с совой"><img src="assets/p19-s.webp" alt="Архивная съёмка футболки с совой"><span>Из архива марки ↗</span></button>
   </section>
   <div class="toolbar" id="catalog">
     <div class="tabs" aria-label="Серии" role="group"></div>
@@ -49,24 +46,25 @@
   </div>
   <div id="collection"></div>
   <section id="archive">
-    <div class="story">
-      <button class="pouch" data-archive="1"><img src="assets/hello-pepe.svg" loading="lazy" alt="Принт с архивного мешочка Hello Pepe"></button>
-      <div>
-        <h2>100% хлопок,<br>100% Урал</h2>
-        <p>В мешочек с этим рисунком и чёрной лентой упаковывали футболки и свитшоты Hello Pepe. На нём и печатали девиз марки</p>
-        <button class="pouch-link" data-archive="1">Посмотреть мешочек ↗</button>
-      </div>
-    </div>
-    <div class="photo-nav"><h3>Архив марки <sup>21</sup></h3><div>
+    <div class="photo-nav"><h2>Архив марки <sup>21</sup></h2><div>
       <button data-scroll="-1" aria-label="Назад по архиву"><svg class="left"><use href="#arrow"/></svg></button>
       <button data-scroll="1" aria-label="Вперёд по архиву"><svg><use href="#arrow"/></svg></button>
     </div></div>
+    <p class="archive-caption">Фотографии из истории Hello Pepe</p>
     <div id="photos"></div>
   </section>
 </main>
-<footer><span>© Наталья Пастухова</span><a id="contact" target="_blank" rel="noopener noreferrer">Telegram <svg><use href="#external"/></svg></a><a href="#top">Наверх ↑</a></footer>
+<footer>
+  <div class="footer-brand">
+    <img class="footer-bag" src="assets/hello-pepe-bag-cutout.webp" width="1135" height="1386" loading="lazy" alt="Архивный мешочек Hello Pepe">
+    <div class="footer-signature"><img src="assets/hello-pepe-script.svg" alt="Hello Pepe" loading="lazy"><p>100% хлопок<br>100% Урал</p></div>
+  </div>
+  <div class="footer-links"><span>© Наталья Пастухова</span><a id="contact" target="_blank" rel="noopener noreferrer">Telegram <svg><use href="#external"/></svg></a><a href="#top">Наверх ↑</a></div>
+</footer>
 <dialog id="panel" aria-labelledby="dialog-title"></dialog>
 <dialog id="full" aria-label="Увеличенное изображение"></dialog>
 
 </body>
 </html>
+
+

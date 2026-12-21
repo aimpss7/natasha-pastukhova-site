@@ -54,18 +54,20 @@ function product(id,media=0){
   const w=find(id); if(!w)return;
   state.work=w;state.media=media;
   const demo=isDemo(w);
-  show(topbar('№ '+w.number+' &nbsp; / &nbsp; '+series[w.group].title,true)+`
+  show(`<div class="topline product-tools"><div class="row-actions">${arrows}${closeButton}</div></div>`+`
   <div class="product">
     <div class="media">${mediaHTML(w)}</div>
     <div class="info">
-      <div class="micro">Наталья Пастухова</div>
+      <div class="work-meta"><span>№ ${w.number}</span><span>${series[w.group].title}</span></div><div class="micro">Наталья Пастухова</div>
       <h2 id="dialog-title">${w.title}</h2>
-      <p>${w.description}</p>
+
       <dl>
         <div><dt>Год</dt><dd>${w.year||'Уточняется'}</dd></div>
         <div><dt>Формат</dt><dd>${w.format||'Уточняется'}</dd></div>
+        <div><dt>Материал</dt><dd>${w.material||'Уточняется'}</dd></div>
       </dl>
-      <div class="price-line"><span>Цена оригинала</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>
+      <p class="metadata-note">Год и формат предварительные</p>
+      <div class="price-line"><span>Цена</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>
       ${demo?`<aside class="sample"><span>Пример статуса</span><strong>Продано</strong><small>Это пример оформления. Наличие «Бизона» можно уточнить у Натальи</small></aside>`:''}
       ${w.sold?'':`<div class="options">
         <label class="option"><input id="frame" type="checkbox" ${state.frame?'checked':''}> С рамой</label>
@@ -85,7 +87,7 @@ function help(){
    <p>В каталоге продаются оригиналы на бумаге. Футболки и свитшоты на снимках — из архива марки</p>
    <p>Откройте рисунок и отметьте, нужны ли вам рама и доставка. Нажмите «Запросить в Telegram» и отправьте Наталье сообщение с номером работы</p>
    <p>Если в чате не появится черновик, вернитесь к рисунку и нажмите «Скопировать заявку»</p>
-   <p>Наталья уточнит наличие, формат листа (А4 или А3), цену и условия передачи</p>
+   <p>Наталья подтвердит наличие, год, формат листа и условия передачи</p>
    <button class="primary" data-catalog>К работам ${icon('arrow')}</button>
    <a class="secondary" href="${seller}" target="_blank" rel="noopener noreferrer">Написать Наталье ${icon('external')}</a>
   </div>`,true);
@@ -94,7 +96,7 @@ function request(){
   const w=state.work;
   return [`Наталья, здравствуйте! Хочу купить оригинал № ${w.number} «${w.title}» из коллекции Hello Pepe ${state.frame?'с рамой':'без рамы'}.`,
     state.delivery?'Нужна доставка'+(state.city.trim()?' ('+state.city.trim()+')':'')+'.':'Доставка не нужна.',
-    'Подскажите, пожалуйста, работа ещё в продаже? Какой у неё размер и сколько она стоит?'].join('\n');
+    'Подскажите, пожалуйста, работа ещё в продаже? Можно уточнить формат и условия покупки?'].join('\n');
 }
 function message(){
   if(!$('#message'))return;
@@ -172,3 +174,4 @@ document.addEventListener('click',e=>{
   if(d.scroll){const strip=$('#photos');strip.scrollBy({left:+d.scroll*strip.clientWidth*.86,behavior:'smooth'})}
   if(b.id==='copy')copy();
 });
+

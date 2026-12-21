@@ -369,3 +369,121 @@ textarea{resize:vertical;min-height:145px;margin:8px 0}
 }
 
 @media(max-width:720px){.actionbar{position:static;margin-bottom:0}.copy-request{margin-top:0}}
+
+/* The archival wordmark occupies the full width of the masthead. */
+.intro{grid-template-areas:'name name name' 'print lead shot';align-items:start;gap:clamp(20px,2.2vw,40px) 2.1vw}
+.intro .mast{align-self:start}
+#brand-symbol{width:min(64vw,920px);max-width:100%;margin:0 auto}
+.intro .mast p{margin:clamp(6px,.8vw,15px) auto 0}
+.symbol{align-self:center;margin:0}
+.snapshot{align-self:center;margin:0}
+@media(max-width:930px){
+ .intro{grid-template-areas:'name name' 'print lead';gap:18px 3vw}
+ #brand-symbol{width:82%;margin:auto}
+}
+@media(max-width:720px){
+ .intro{grid-template-columns:24% 1fr;grid-template-areas:'name name' 'print lead';gap:16px 4%;padding-top:8px}
+ .intro .mast{text-align:center}
+ #brand-symbol{width:97%;margin:auto}
+ .intro .mast p{margin:6px auto 0;max-width:none}
+ .symbol{margin:4px 0 0;align-self:start}
+ .lead{font-size:clamp(14px,3.8vw,18px)}
+}
+
+/* A compact set of recurring type sizes for the gallery and artwork sheets. */
+:root{
+ --type-small:clamp(12px,1vw,14px);
+ --type-body:clamp(15px,1.2vw,17px);
+ --type-medium:clamp(17px,1.5vw,22px);
+ --type-title:clamp(28px,3vw,43px);
+ --type-section:clamp(32px,4vw,58px);
+}
+.intro{grid-template-areas:'name name name' 'print lead .'}
+.symbol{max-width:210px}
+.intro .mast p,.card .caption,.large .card .caption,.price-line strong{font-size:var(--type-medium)}
+.lead,.story p,.info p,.help p,.series-note p,.card .grid-price,.tabs button,.primary,.secondary,.actionbar .primary,.info dl,.options,.input,textarea{font-size:var(--type-body)}
+.bar,.num,.micro,.work-meta,.copy-request,.feature span,.demo-status,.sample,footer,.subtle,.topline strong{font-size:var(--type-small)}
+.card .caption{line-height:1.16}
+.info h2,.sheet .topline strong,.photo-nav h3{font-size:var(--type-title);line-height:1.08}
+.series-note h2,.story h2{font-size:var(--type-section);line-height:1.08}
+.intro .lead{align-self:center}
+.product-tools{position:absolute;top:6px;right:8px;min-height:44px;padding:0;background:transparent;z-index:3}
+.product-tools .row-actions{background:#fff;gap:0}
+.product-tools .close{margin-left:0}
+.product .info{padding-top:62px;justify-content:center}
+.work-meta{display:flex;align-items:center;gap:10px;color:var(--muted);margin:0 0 18px;font-variant-numeric:tabular-nums}
+.work-meta span+span::before{content:'/';margin-right:10px;color:#a6a6a0}
+.product .micro{margin:0;line-height:1.3}
+.product .enlarge{height:min(78dvh,800px)}
+.product .enlarge img{max-width:98%;max-height:96%}
+@media(min-width:931px){.product .media{justify-content:center}}
+@media(max-width:930px){.intro{grid-template-areas:'name name' 'print lead'}}
+@media(max-width:720px){
+ :root{--type-small:13px;--type-body:15px;--type-medium:17px;--type-title:28px;--type-section:32px}
+ .intro{grid-template-areas:'name name' 'print lead'}
+ .symbol{max-width:100px}
+ .bar{gap:10px}
+ .product .info{padding-top:22px}
+ .product-tools{top:8px;right:8px}
+ .product .enlarge{height:48dvh}
+ .product .enlarge:only-child{height:53dvh}
+ .product .enlarge img{max-width:100%;max-height:97%}
+ .work-meta{margin-bottom:10px}
+ .info h2{margin:6px 0 10px}
+ .card .caption,.large .card .caption{font-size:var(--type-medium)}
+ .card .grid-price{font-size:var(--type-small)}
+}
+
+@media(max-width:720px){
+ .product-tools{position:sticky;top:0;right:auto;justify-content:flex-end;background:var(--field);padding:0 6px;min-height:44px}
+ .product-tools .row-actions{background:transparent}
+}
+
+/* Introduction, work catalogue, photographic archive, colophon. */
+.bar{justify-content:flex-start;gap:clamp(24px,4vw,70px)}
+.bar .home{margin-right:0;font:inherit;letter-spacing:inherit}
+.bar [data-help]{margin-left:auto}
+.intro{display:flex;flex-direction:column;align-items:center;gap:clamp(16px,2vw,30px);padding-bottom:clamp(30px,5vw,76px)}
+.intro .mast{width:100%;padding-bottom:0;text-align:center}
+.intro .lead{width:min(100%,760px);max-width:760px;align-self:center;line-height:1.42}
+.intro .lead p+p{margin-top:.65em}
+#archive{padding-top:clamp(50px,7vw,100px)}
+.photo-nav{margin-top:0;margin-bottom:2px}
+.photo-nav h2{font-size:var(--type-section);line-height:1.08;letter-spacing:-.055em;word-spacing:-.21em}
+.archive-caption{font-size:var(--type-body);color:var(--muted);margin:0 0 18px}
+footer{display:block;padding-block:clamp(42px,6vw,90px) 25px}
+.footer-brand{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,56px);padding:clamp(23px,3vw,45px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.footer-bag{width:clamp(70px,12vw,155px);height:auto}
+.footer-signature img{width:clamp(150px,22vw,310px);height:auto}
+.footer-signature p{font-size:var(--type-medium);line-height:1.2;margin-top:12px;letter-spacing:-.035em}
+.footer-links{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:22px}
+.footer-links span{margin-right:auto}
+@media(max-width:720px){
+ .bar{gap:clamp(10px,4vw,24px);justify-content:space-between}
+ .bar [data-help]{margin-left:0}
+ .intro{padding-top:8px;gap:16px}
+ .intro .lead{width:100%}
+ .footer-links{flex-wrap:wrap;font-size:var(--type-small)}
+ .footer-links span{margin-right:0}
+ .photo-nav h2{font-size:var(--type-title)}
+}
+
+.product .info{gap:0}
+.product .info h2{margin:8px 0 16px}
+.product .info dl{margin:0 0 5px}
+.product .info dl>div{padding:7px 0}
+.product .metadata-note{font-size:var(--type-small);color:var(--muted);margin:2px 0 18px}
+.product .price-line strong{font-size:var(--type-body);font-weight:500}
+.product .price-line span,.product .options,.product .primary,.product .copy-request{font-size:var(--type-body)}
+.product .work-meta,.product .micro{font-size:var(--type-small)}
+.product .work-meta{margin-bottom:10px}
+.product-tools{background:var(--ground)}
+@media(min-width:721px){.product-tools{background:transparent}}
+
+.product .price-line strong{font-size:var(--type-medium);font-weight:500}
+@media(max-width:720px){
+ .product .enlarge{height:39dvh}
+ .product .enlarge:only-child{height:43dvh}
+ .product .info{padding-top:16px}
+ .product .metadata-note{margin-bottom:12px}
+}
