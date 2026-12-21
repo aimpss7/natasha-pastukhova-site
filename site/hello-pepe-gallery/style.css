@@ -487,3 +487,129 @@ footer{display:block;padding-block:clamp(42px,6vw,90px) 25px}
  .product .info{padding-top:16px}
  .product .metadata-note{margin-bottom:12px}
 }
+
+/* Компактный подвал */
+footer.colophon{padding-block:clamp(22px,3vw,54px) max(16px,env(safe-area-inset-bottom))}
+.colophon-row,.colophon-mark,.colophon-info{display:flex;align-items:center}
+.colophon-row{border-top:1px solid var(--line);padding-top:clamp(16px,1.6vw,32px);gap:clamp(20px,4vw,85px)}
+.colophon-mark{gap:clamp(8px,1vw,18px);text-align:left;flex:none}
+.colophon-mark .colophon-bag{width:clamp(50px,4.6vw,80px);height:auto;transform:rotate(-6deg)}
+.colophon-mark span{font-size:clamp(11px,.88vw,14px);line-height:1.15;letter-spacing:-.02em;white-space:nowrap;display:block;margin:0}
+.colophon-mark span img{width:8.45em;height:auto;margin-bottom:5px}
+.colophon-info{gap:clamp(20px,3.8vw,72px);flex:1;white-space:nowrap}
+.colophon-info span{color:var(--muted)}
+.colophon-info a{min-height:44px}
+.colophon-info svg{width:1em;height:1em}
+@media(max-width:720px){
+ .colophon-row{justify-content:space-between;gap:7px}
+ .colophon-mark{gap:5px}
+ .colophon-mark .colophon-bag{width:clamp(37px,12vw,56px)}
+ .colophon-mark span{font-size:clamp(9.5px,2.7vw,12px);letter-spacing:-.035em}
+ .colophon-info{display:grid;grid-template-columns:auto auto;gap:0 clamp(10px,4vw,20px);align-items:center;justify-items:end;flex:none;font-size:clamp(12px,3.3vw,14px)}
+ .colophon-info span{grid-column:span 2;margin-right:0}
+ .colophon-info a{min-height:38px;gap:2px}
+}
+@media(max-width:340px){
+ .colophon-mark .colophon-bag{width:32px}
+ .colophon-info{column-gap:8px}
+}
+
+/* Editorial opening and type details. */
+.intro{gap:clamp(18px,2.4vw,36px)}
+.intro .mast{padding-top:clamp(12px,1.3vw,24px)}
+#brand-symbol{width:min(57vw,820px)}
+.intro-editorial{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);align-items:center;gap:clamp(14px,3vw,55px);width:min(100%,1080px)}
+.intro-editorial .lead{text-align:center;width:100%;max-width:560px;justify-self:center;line-height:1.45;text-wrap:pretty}
+.intro-photo{display:block;width:100%;aspect-ratio:1;overflow:hidden}
+.intro-photo img{width:100%;height:100%;object-fit:cover}
+.product .info dl,.product .price-line,.card .grid-price{font-family:var(--heading);font-weight:400;font-kerning:normal;font-synthesis:none;letter-spacing:-.025em;word-spacing:-.12em}
+.product .info dl,.product .price-line span{font-size:var(--type-medium)}
+.product .price-line strong{font-family:var(--heading);font-size:var(--type-title);font-weight:400;line-height:1.05;white-space:nowrap;letter-spacing:-.035em}
+.card .grid-price{font-size:var(--type-medium);line-height:1.12}
+.colophon-mark span strong{display:block;font:400 var(--type-medium)/1.07 var(--heading);letter-spacing:-.045em;word-spacing:-.15em}
+.colophon-mark span img{width:clamp(100px,10vw,145px)}
+.colophon-mark .colophon-bag{width:clamp(60px,6.2vw,90px)}
+@media(max-width:720px){
+ #brand-symbol{width:97%}
+ .intro-editorial{width:100%;grid-template-columns:1fr 1fr;gap:12px}
+ .intro-photo-left{grid-area:1/1}
+ .intro-photo-right{grid-area:1/2}
+ .intro-editorial .lead{grid-area:2/1/3/3;width:100%;max-width:440px}
+ .intro-photo{aspect-ratio:1.35}
+ .intro{padding-bottom:22px}
+ .colophon-row{flex-wrap:wrap;gap:16px}
+ .colophon-mark span strong{font-size:var(--type-medium)}
+ .colophon-mark .colophon-bag{width:52px}
+ .colophon-info{flex:1;justify-items:end}
+ .product .price-line strong{font-size:var(--type-title)}
+ .product .info dl{font-size:var(--type-medium)}
+ .card .grid-price{font-size:var(--type-small)}
+}
+
+@media(min-width:721px){
+ .intro-photo-left{grid-area:1/1}
+ .intro-editorial .lead{grid-area:1/2}
+ .intro-photo-right{grid-area:1/3}
+}
+
+@media(min-width:721px){
+ .intro{display:grid;grid-template-columns:1fr 2.8fr 1fr;grid-template-areas:none;gap:26px clamp(15px,2.7vw,38px);align-items:center;padding-top:30px;padding-bottom:45px}
+ .intro-editorial{display:contents}
+ .intro .mast{grid-area:1/2;align-self:center;padding:0}
+ .intro-photo-left{grid-area:1/1}
+ .intro-photo-right{grid-area:1/3}
+ .intro-editorial .lead{grid-area:2/1/3/4;width:100%;max-width:640px;text-align:center;justify-self:center;line-height:1.45}
+ #brand-symbol{width:100%}
+}
+
+/* The archive assembles around the wordmark in paired photographs and originals. */
+.intro-collage{position:relative;width:100%;height:clamp(210px,25vw,365px);isolation:isolate}
+.intro-collage button{position:absolute;display:block;width:var(--w);height:auto;transform-origin:center;animation:collage-in .35s ease-out both;animation-delay:var(--delay)}
+.intro-collage button img{width:100%;height:auto;object-fit:contain;display:block}
+.intro-collage .collage-art img{box-shadow:0 3px 8px #271e121c}
+.c1{left:0;top:11%;--w:66%;--delay:100ms;z-index:1}
+.c2{left:50%;top:0;--w:45%;--delay:220ms;z-index:2}
+.c3{left:8%;top:52%;--w:72%;--delay:520ms;z-index:3}
+.c4{left:56%;top:57%;--w:42%;--delay:660ms;z-index:4}
+.c5{left:28%;top:9%;--w:68%;--delay:360ms;z-index:1}
+.c6{left:0;top:0;--w:47%;--delay:470ms;z-index:2}
+.c7{left:8%;top:50%;--w:68%;--delay:760ms;z-index:3}
+.c8{left:56%;top:58%;--w:43%;--delay:900ms;z-index:4}
+@keyframes collage-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.product .info dl dt,.product .price-line span{font-family:"Helvetica Neue",Arial,sans-serif;font-size:var(--type-body);letter-spacing:-.02em;word-spacing:normal}
+.product .info dl dd{font-family:var(--heading);font-size:var(--type-medium)}
+.product .info dl dd:last-child{font-weight:400}
+@media(min-width:721px){
+ .intro{grid-template-columns:1.04fr 2.45fr 1.04fr;gap:24px clamp(14px,2.1vw,30px)}
+ .collage-left{grid-area:1/1}
+ .collage-right{grid-area:1/3}
+}
+@media(max-width:720px){
+ .intro-collage{height:clamp(155px,44vw,250px)}
+ .collage-left{grid-area:1/1}
+ .collage-right{grid-area:1/2}
+ .intro-editorial .lead{grid-area:2/1/3/3}
+ .c3,.c4,.c7,.c8{top:48%}
+ .intro-collage .c1,.intro-collage .c5{--w:60%}
+ .intro-collage .c3,.intro-collage .c7{--w:61%}
+ .intro-collage .c2,.intro-collage .c6,.intro-collage .c4,.intro-collage .c8{--w:37%}
+}
+@media(prefers-reduced-motion:reduce){.intro-collage button{animation:none}}
+@media(max-width:720px){
+ .intro-collage{height:clamp(170px,48vw,268px)}
+ .intro-editorial{row-gap:15px}
+ .c3,.c4,.c7,.c8{top:43%}
+}
+
+/* Optional touch-scroll experiment, enabled with ?collage=scroll. */
+.intro-scroll-window{display:contents}
+@media(max-width:720px){
+ .scroll-collage .intro-scroll-window{display:block;padding-bottom:var(--collage-distance,240px)}
+ .scroll-collage .intro{position:sticky;top:var(--nav);background:var(--ground);z-index:1}
+ .scroll-collage .intro-collage button{animation:none;opacity:var(--reveal,0);transform:translateY(calc((1 - var(--reveal,0))*10px)) scale(calc(.97 + var(--reveal,0)*.03))}
+ .scroll-collage .intro-collage button[data-hidden=true]{pointer-events:none;visibility:hidden}
+}
+@media(max-width:720px){
+ .scroll-collage .intro-scroll-window{padding-bottom:0}
+ .scroll-collage .intro-scroll-window::after{content:'';display:block;height:var(--collage-distance,240px)}
+}

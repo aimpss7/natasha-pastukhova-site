@@ -175,3 +175,31 @@ document.addEventListener('click',e=>{
   if(b.id==='copy')copy();
 });
 
+
+// The scroll-controlled mobile opening is an opt-in comparison with the regular animation.
+if(new URLSearchParams(location.search).get('collage')==='scroll'){
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const windowEl=$('.intro-scroll-window');
+  const photos=$$('.intro-collage button').sort((a,b)=>Number(a.className.match(/\bc(\d+)\b/)[1])-Number(b.className.match(/\bc(\d+)\b/)[1]));
+  let frame=0;
+  function updateCollage(){
+    frame=0;
+    const active=mobile.matches&&!reducedMotion.matches;
+    document.body.classList.toggle('scroll-collage',active);
+    if(!active)return;
+    const distance=Math.min(300,Math.max(180,Math.round(innerHeight*.3)));
+    windowEl.style.setProperty('--collage-distance',distance+'px');
+    const top=$('header').getBoundingClientRect().bottom;
+    const progress=Math.max(0,Math.min(1,(top-windowEl.getBoundingClientRect().top)/distance));
+    photos.forEach((photo,i)=>{
+      const reveal=Math.max(0,Math.min(1,(progress-i*.115)*8+1));
+      photo.style.setProperty('--reveal',reveal);
+      photo.dataset.hidden=String(reveal===0);
+    });
+  }
+  function scheduleCollage(){if(!frame)frame=requestAnimationFrame(updateCollage)}
+  addEventListener('scroll',scheduleCollage,{passive:true});
+  addEventListener('resize',scheduleCollage,{passive:true});
+  reducedMotion.addEventListener('change',scheduleCollage);
+  updateCollage();
+}

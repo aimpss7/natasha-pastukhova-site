@@ -7,9 +7,9 @@
   <meta name="description" content="30 оригинальных рисунков Натальи Пастуховой. Архив уральской марки одежды Hello Pepe и каталог работ на бумаге">
   <title>Hello Pepe — оригиналы принтов Натальи Пастуховой</title>
   <link rel="preload" as="font" type="font/woff" href="assets/Rene-Regular.woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
   <script defer src="catalog.js?v=4"></script>
-  <script defer src="app.js?v=5"></script>
+  <script defer src="app.js?v=6"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -27,16 +27,29 @@
   </nav>
 </header>
 <main>
+  <div class="intro-scroll-window">
   <section class="intro" aria-labelledby="brand-title">
     <div class="mast">
       <h1 id="brand-title" lang="en"><img id="brand-symbol" src="assets/hello-pepe-script.svg" alt="Hello Pepe"></h1>
       <p>Оригиналы принтов Натальи Пастуховой</p>
     </div>
-    <div class="lead">
-      <p>Всё началось с восьми футболок на вечеринке в Екатеринбурге. Hello Pepe была маленькой маркой с уральским характером. Со временем она стала одним из символов города. Футболки и свитшоты увозили на память, отправляли друзьям по России и за границу</p>
-      <p>Hello Pepe просуществовала больше десяти лет, до 2017 года. Недавно Наталья нашла оригиналы своих принтов. Все тридцать рисунков можно купить здесь</p>
+    <div class="intro-editorial">
+      <div class="intro-collage collage-left" aria-label="Рисунки и архивные фотографии">
+        <button class="collage-photo c1" data-archive="20" aria-label="Заяц на футболке"><img src="assets/p20-s.webp" alt="Заяц на футболке"></button>
+        <button class="collage-art c2" data-open="3925" aria-label="Оригинал: Заяц в шляпе"><img src="assets/3925-s.webp" alt="Заяц в шляпе"></button>
+        <button class="collage-photo c3" data-archive="3" aria-label="Бородач на архивной съёмке"><img src="assets/p3-s.webp" alt="Бородач на архивной съёмке"></button>
+        <button class="collage-art c4" data-open="3924" aria-label="Оригинал: Против ветра"><img src="assets/3924-s.webp" alt="Против ветра"></button>
+      </div>
+      <div class="lead"><p>Hello Pepe — небольшая марка одежды из Екатеринбурга, которая просуществовала больше десяти лет, до 2017 года. Наталья Пастухова рисовала принты для футболок и свитшотов, которые увозили на память из города. Здесь собраны сохранившиеся оригиналы этих рисунков и фотографии из старых съёмок марки</p></div>
+      <div class="intro-collage collage-right" aria-label="Рисунки и архивные фотографии">
+        <button class="collage-photo c5" data-archive="19" aria-label="Сова на футболке"><img src="assets/p19-s.webp" alt="Сова на футболке"></button>
+        <button class="collage-art c6" data-open="3929" aria-label="Оригинал: Сова"><img src="assets/3929-s.webp" alt="Сова"></button>
+        <button class="collage-photo c7" data-archive="12" aria-label="Осёл на футболке"><img src="assets/p12-s.webp" alt="Осёл на футболке"></button>
+        <button class="collage-art c8" data-open="3927" aria-label="Оригинал: Осёл"><img src="assets/3927-s.webp" alt="Осёл"></button>
+      </div>
     </div>
   </section>
+  </div>
   <div class="toolbar" id="catalog">
     <div class="tabs" aria-label="Серии" role="group"></div>
     <div class="layout" role="group" aria-label="Масштаб каталога">
@@ -54,17 +67,27 @@
     <div id="photos"></div>
   </section>
 </main>
-<footer>
-  <div class="footer-brand">
-    <img class="footer-bag" src="assets/hello-pepe-bag-cutout.webp" width="1135" height="1386" loading="lazy" alt="Архивный мешочек Hello Pepe">
-    <div class="footer-signature"><img src="assets/hello-pepe-script.svg" alt="Hello Pepe" loading="lazy"><p>100% хлопок<br>100% Урал</p></div>
+<footer class="colophon">
+  <div class="colophon-row">
+    <button class="colophon-mark" data-archive="1" aria-label="Рассмотреть оригинальный мешочек Hello Pepe">
+      <img class="colophon-bag" src="assets/hello-pepe-bag-cutout.webp" width="1135" height="1386" loading="lazy" alt="">
+      <span><img src="assets/hello-pepe-script.svg" width="824" height="372" alt="Hello Pepe" loading="lazy"><strong>100% хлопок<br>100% Урал</strong></span>
+    </button>
+    <div class="colophon-info">
+      <span>© Наталья Пастухова</span>
+      <a id="contact" target="_blank" rel="noopener noreferrer">Telegram <svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a href="#top">Наверх ↑</a>
+    </div>
   </div>
-  <div class="footer-links"><span>© Наталья Пастухова</span><a id="contact" target="_blank" rel="noopener noreferrer">Telegram <svg><use href="#external"/></svg></a><a href="#top">Наверх ↑</a></div>
 </footer>
 <dialog id="panel" aria-labelledby="dialog-title"></dialog>
 <dialog id="full" aria-label="Увеличенное изображение"></dialog>
 
 </body>
 </html>
+
+
+
+
 
 
