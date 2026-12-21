@@ -325,8 +325,8 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
     const active=mobile.matches&&!reducedMotion.matches;
     document.body.classList.toggle('scroll-collage',active);
     if(!active)return;
-    const distance=Math.min(300,Math.max(180,Math.round(innerHeight*.3)));
-    windowEl.style.setProperty('--collage-distance',distance+'px');
+    const distance=Math.min(220,Math.max(120,Math.round(innerHeight*.21)));
+
     const top=$('header').getBoundingClientRect().bottom;
     const progress=Math.max(0,Math.min(1,(top-windowEl.getBoundingClientRect().top)/distance));
     revealed=Math.max(revealed,Math.min(photos.length,3+Math.floor(progress*(photos.length-3)+.001)));
@@ -342,6 +342,7 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
   reducedMotion.addEventListener('change',scheduleCollage);
   updateCollage();
 }
+
 
 
 
