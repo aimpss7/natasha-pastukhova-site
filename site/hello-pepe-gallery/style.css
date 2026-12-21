@@ -613,3 +613,79 @@ footer.colophon{padding-block:clamp(22px,3vw,54px) max(16px,env(safe-area-inset-
  .scroll-collage .intro-scroll-window{padding-bottom:0}
  .scroll-collage .intro-scroll-window::after{content:'';display:block;height:var(--collage-distance,240px)}
 }
+
+/* The heading follows the collage, and the footer has its own editorial grid. */
+.intro-subtitle{font-family:var(--heading);font-size:var(--type-medium);font-weight:400;text-align:center;line-height:1.15;letter-spacing:-.03em;word-spacing:-.12em;margin:0;text-wrap:balance}
+@media(min-width:721px){
+ .intro{grid-template-rows:auto auto auto;row-gap:14px}
+ .intro-subtitle{grid-area:2/1/3/4;justify-self:center;align-self:start}
+ .intro-editorial .lead{grid-area:3/1/4/4}
+}
+@media(max-width:720px){
+ .intro-editorial{row-gap:12px}
+ .intro-subtitle{grid-area:2/1/3/3;justify-self:center;max-width:100%;margin-top:4px}
+ .intro-editorial .lead{grid-area:3/1/4/3}
+}
+footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
+.colophon-row{display:grid;grid-template-columns:clamp(95px,10vw,138px) minmax(0,1fr) clamp(130px,18vw,245px);align-items:center;gap:clamp(18px,4vw,70px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(20px,3vw,42px) clamp(10px,2vw,28px)}
+.colophon-mark{padding:0;justify-content:center;align-self:center;min-width:0}
+.colophon-mark .colophon-bag{width:100%;height:auto;transform:none}
+.colophon-motto{font:400 var(--type-title)/1.12 var(--heading);letter-spacing:-.045em;word-spacing:-.14em;margin:0;padding-left:.1em;justify-self:center;white-space:nowrap}
+.colophon-wordmark{width:100%;height:auto;justify-self:end}
+.colophon-info{display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,3vw,42px);padding-top:13px;font-size:var(--type-small);white-space:nowrap}
+.colophon-info span{margin-right:auto}
+.colophon-info a{min-height:44px}
+@media(max-width:720px){
+ .colophon-row{grid-template-columns:24% 1fr;gap:16px;padding:20px 10px 24px}
+ .colophon-motto{font-size:var(--type-title);justify-self:start;line-height:1.12}
+ .colophon-wordmark{grid-column:2;width:clamp(95px,34vw,145px);justify-self:start;margin-top:0}
+ .colophon-mark{grid-row:1/3;align-self:center}
+ .colophon-info{font-size:var(--type-small);gap:10px;justify-content:space-between;flex-wrap:wrap}
+ .colophon-info span{margin-right:auto}
+ .colophon-info a{min-height:38px}
+}
+
+/* A single composition, with constrained variation on each visit. */
+.art img,.enlarge img,.intro-collage .collage-art img{box-shadow:none}
+.intro-collage{pointer-events:none;position:relative;grid-area:1/1/2/4;width:100%;height:clamp(265px,27vw,390px);align-self:center;isolation:isolate}
+.intro-collage button{pointer-events:auto;left:var(--desktop-x);top:var(--desktop-y);width:var(--desktop-w);height:var(--desktop-h);z-index:1;overflow:hidden}
+.intro-collage button:nth-child(2n){z-index:2}
+.intro-collage button:nth-child(9){z-index:3}
+.intro-collage button img{width:100%;height:100%;object-fit:contain;object-position:center}
+.intro-collage .collage-photo img{object-fit:cover}
+.intro .mast{position:relative;z-index:2}
+.colophon-row{grid-template-columns:clamp(100px,12vw,165px) auto;justify-content:center;gap:clamp(25px,5vw,65px)}
+.colophon-motto{justify-self:start;line-height:1.12;letter-spacing:-.04em}
+@media(max-width:720px){
+ .bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid var(--line);padding-inline:var(--pad)}
+ .bar>*{justify-content:center;min-height:44px;font-size:var(--type-small);white-space:nowrap;letter-spacing:-.025em}
+ .bar .home{justify-content:flex-start}
+ .bar [data-help]{justify-content:flex-end;margin-left:0}
+ .intro-editorial{grid-template-columns:1fr;row-gap:14px}
+ .intro-collage{grid-area:1/1;height:clamp(220px,61vw,330px);width:100%}
+ .intro-collage button{left:var(--mobile-x);top:var(--mobile-y);width:var(--mobile-w);height:var(--mobile-h)}
+ .intro-subtitle{grid-area:2/1}
+ .intro-editorial .lead{grid-area:3/1}
+ .colophon-row{grid-template-columns:27% 1fr;gap:16px;padding:24px 10px;justify-content:start}
+ .colophon-mark{grid-row:1;align-self:center}
+ .colophon-motto{font-size:clamp(24px,6.6vw,32px);line-height:1.12;white-space:nowrap;padding:0}
+ .colophon-info{display:grid;grid-template-columns:1fr auto;gap:4px 16px;justify-items:start}
+ .colophon-info span{grid-column:1/-1}
+ .colophon-info a:last-child{justify-self:end}
+}
+.card .art img{box-shadow:none}
+@media(max-width:720px){
+ .scroll-collage .intro-collage button{transition:opacity .2s ease-out,transform .2s ease-out}
+}
+.grid-price,.price-line strong{white-space:nowrap}
+
+.series-note h2,.photo-nav h2,.product .info h2,.intro-subtitle,.colophon-motto{font-kerning:normal;line-height:1.13;letter-spacing:-.045em;word-spacing:-.15em}
+.series-note h2 sup,.photo-nav h2 sup{letter-spacing:-.025em}
+.optical-kern{display:inline}
+@media(max-width:720px){
+ .intro{gap:5px}
+ .intro .mast{padding-bottom:0}
+ .intro-editorial{row-gap:12px}
+ .intro-subtitle{line-height:1.15}
+ .colophon-motto{line-height:1.14;letter-spacing:-.04em}
+}

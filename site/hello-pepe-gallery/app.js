@@ -7,6 +7,37 @@ const mobile=matchMedia('(max-width:720px)');
 const panel=$('#panel'), full=$('#full'), collection=$('#collection');
 const state={group:-1, frame:false, delivery:false, city:'', work:null, media:0, gallery:false, galleryIndex:0};
 const isDemo=w=>!w.sold&&w.id===3930;
+function keepShortWords(root){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()){
+    const node=walker.currentNode;
+    if(node.parentElement.closest('script,style,textarea'))continue;
+    node.data=node.data.replace(/(?<![\p{L}\p{N}])(?:а|и|в|во|к|ко|на|с|со|у|о|об|от|до|за|из|по|не|ни|но|да|же|ли|бы|для|без|при|над|под|или|что)[ \t]+(?=[\p{L}\p{N}«])/giu,match=>match.trimEnd()+'\u00a0');
+  }
+}
+// Optical adjustments for the display face's largest Cyrillic side-bearing pairs.
+const opticalPairs={'ро':-.065,'ре':-.055,'ра':-.05,'ру':-.045,'бо':-.04,'бе':-.04,'ба':-.035,'од':-.035,'оо':-.045,'ое':-.035,'об':-.025};
+function opticalKerning(root){
+  const headings=root.querySelectorAll('.series-note h2,.info h2,.intro-subtitle,.photo-nav h2,.colophon-motto');
+  headings.forEach(heading=>{
+    if(heading.dataset.optical)return;
+    heading.dataset.optical='true';
+    const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(node=>{
+      if(node.parentElement.closest('sup'))return;
+      const letters=[...node.data];const fragment=document.createDocumentFragment();let plain='';
+      letters.forEach((letter,i)=>{
+        const adjustment=opticalPairs[(letter+(letters[i+1]||'')).toLowerCase()];
+        if(!adjustment){plain+=letter;return}
+        if(plain){fragment.append(plain);plain=''}
+        const span=document.createElement('span');span.className='optical-kern';span.style.marginRight=adjustment+'em';span.textContent=letter;fragment.append(span);
+      });
+      if(plain)fragment.append(plain);
+      node.replaceWith(fragment);
+    });
+  });
+}
 function priceOf(w){return w.price?new Intl.NumberFormat('ru-RU').format(w.price)+' ₽':'По запросу'}
 function card(w){
   return `<article class="card">
@@ -25,6 +56,7 @@ function render(){
     ${state.group===-1&&i===0?'':`<div class="series-note ${state.group===i?'first':''}"><h2>${g.title}<sup>${g.works.length}</sup></h2><p>${g.note}</p></div>`}
     <div class="grid">${works.filter(w=>w.group===i).map(card).join('')}</div></section>`;
   }).join('');
+  keepShortWords(collection); opticalKerning(collection);
 
 }
 $('#photos').innerHTML=archive.map(([n,alt])=>`<button data-archive="${n}"><img loading="lazy" src="${art('p'+n,true)}" alt="${alt}"></button>`).join('');
@@ -37,6 +69,7 @@ function show(content,sheet=false){
 
   panel.className=sheet?'sheet':'';
   panel.innerHTML=content;
+  keepShortWords(panel); opticalKerning(panel);
   if(!panel.open)panel.showModal();
   panel.scrollTop=0;
   panel.querySelector('[data-dismiss]').focus({preventScroll:true});
@@ -123,6 +156,7 @@ function showFull(index,archiveMode){
   full.innerHTML=topbar((state.galleryIndex+1)+' / '+entries.length,entries.length>1)+`
     <div class="viewport"><img data-zoom src="${art(id)}" alt="${text}"></div>
     <div class="return">${matched?`<button data-match="${matched.id}">${matched.title} · № ${matched.number} ↗</button>`:text}</div>`;
+  keepShortWords(full);
   if(!full.open)full.showModal();
 }
 function step(n){
@@ -176,12 +210,55 @@ document.addEventListener('click',e=>{
 });
 
 
-// The scroll-controlled mobile opening is an opt-in comparison with the regular animation.
-if(new URLSearchParams(location.search).get('collage')==='scroll'){
+// Each opening pairs four real archive images with their originals and one additional drawing.
+function shuffled(items){
+  const copy=[...items];
+  for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
+  return copy;
+}
+function buildCollage(){
+  const hasHeroPhoto=w=>w.photos.some(id=>id!==17);
+  const pairs=shuffled(works.filter(hasHeroPhoto)).slice(0,4);
+  const extra=shuffled(works.filter(w=>!pairs.includes(w)))[0];
+  const slots=[
+    [[1,16,12,43],[3,12,29,39]], [[12,1,10,37],[20,0,23,44]],
+    [[82,12,15,43],[48,7,30,39]], [[76,0,10,37],[72,14,24,43]],
+    [[3,48,15,38],[10,49,32,43]], [[13,47,10,43],[35,34,24,45]],
+    [[81,51,14,42],[62,57,32,39]], [[91,41,9,47],[49,47,24,49]],
+    [[1,0,9,34],[32,65,21,34]]
+  ];
+  const mirror=Math.random()<.5;
+  const pieces=pairs.flatMap(w=>[{kind:'photo',id:shuffled(w.photos.filter(id=>id!==17))[0],title:w.title},{kind:'art',id:w.id,title:w.title}]);
+  pieces.push({kind:'art',id:extra.id,title:extra.title});
+  const collage=$('.intro-collage');
+  pieces.forEach((piece,i)=>{
+    const button=document.createElement('button');
+    button.className=`collage-${piece.kind} c${i+1}`;
+    const image=document.createElement('img');
+    image.src=art(piece.kind==='photo'?'p'+piece.id:piece.id,true);
+    image.alt=piece.kind==='photo'?`Архивная фотография: ${piece.title}`:piece.title;
+    button.setAttribute('aria-label',image.alt);
+    button.dataset[piece.kind==='photo'?'archive':'open']=piece.id;
+    for(const [j,key] of ['desktop','mobile'].entries()){
+      let [x,y,w,h]=slots[i][j];
+      x=mirror?100-x-w:x;
+      x=Math.max(0,Math.min(100-w,x+(Math.random()-.5)*2));
+      y=Math.max(0,Math.min(100-h,y+(Math.random()-.5)*4));
+      for(const [name,value] of [['x',x],['y',y],['w',w],['h',h]])button.style.setProperty(`--${key}-${name}`,value+'%');
+    }
+    button.style.setProperty('--delay',`${i*115+80}ms`);
+    button.append(image);collage.append(button);
+  });
+}
+buildCollage();
+keepShortWords(document.body); opticalKerning(document.body);
+
+// Mobile reveals each remaining image once, retaining the completed composition.
+if(new URLSearchParams(location.search).get('collage')!=='auto'){
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const windowEl=$('.intro-scroll-window');
   const photos=$$('.intro-collage button').sort((a,b)=>Number(a.className.match(/\bc(\d+)\b/)[1])-Number(b.className.match(/\bc(\d+)\b/)[1]));
-  let frame=0;
+  let frame=0, revealed=3;
   function updateCollage(){
     frame=0;
     const active=mobile.matches&&!reducedMotion.matches;
@@ -191,8 +268,9 @@ if(new URLSearchParams(location.search).get('collage')==='scroll'){
     windowEl.style.setProperty('--collage-distance',distance+'px');
     const top=$('header').getBoundingClientRect().bottom;
     const progress=Math.max(0,Math.min(1,(top-windowEl.getBoundingClientRect().top)/distance));
+    revealed=Math.max(revealed,Math.min(photos.length,3+Math.floor(progress*(photos.length-3)+.001)));
     photos.forEach((photo,i)=>{
-      const reveal=Math.max(0,Math.min(1,(progress-i*.115)*8+1));
+      const reveal=i<revealed?1:0;
       photo.style.setProperty('--reveal',reveal);
       photo.dataset.hidden=String(reveal===0);
     });
@@ -203,3 +281,8 @@ if(new URLSearchParams(location.search).get('collage')==='scroll'){
   reducedMotion.addEventListener('change',scheduleCollage);
   updateCollage();
 }
+
+
+
+
+
