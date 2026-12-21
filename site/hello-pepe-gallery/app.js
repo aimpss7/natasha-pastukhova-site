@@ -5,42 +5,14 @@ const art=(id,small=false)=>'assets/'+id+(small?'-s':'')+'.webp';
 const find=id=>works.find(w=>w.id===Number(id));
 const mobile=matchMedia('(max-width:720px)');
 const panel=$('#panel'), full=$('#full'), collection=$('#collection');
-const state={group:-1, selected:{}, delivery:false, city:'', work:null, media:0, gallery:false, galleryIndex:0, returning:false};
-try{
-  const saved=JSON.parse(localStorage.getItem('pepe-selection-v1')||'{}');
-  for(const [key,val] of Object.entries(saved)) if(find(key))state.selected[key]=!!val;
-}catch{}
-function chosen(){return Object.keys(state.selected).map(find)}
-function has(id){return Object.hasOwn(state.selected,id)}
-function update(){
-  try{localStorage.setItem('pepe-selection-v1',JSON.stringify(state.selected))}catch{}
-  const count=chosen().length;
-  $('.count').textContent='('+count+')';
-  $('.cart').setAttribute('aria-label','Мой выбор, работ '+count);
-  $$('.choose').forEach(button=>{
-    const id=button.dataset.choose;
-    button.setAttribute('aria-pressed',String(has(id)));
-    button.setAttribute('aria-label',(has(id)?'Убрать из выбора ':'Выбрать ')+find(id).title);
-    button.innerHTML=icon(has(id)?'check':'plus');
-  });
-}
-let noticeTimer;
-function choose(id,notify){
-  if(has(id))delete state.selected[id]; else state.selected[id]=false;
-  update();
-  if(notify){
-    clearTimeout(noticeTimer);
-    $('#notice').innerHTML=`<a data-cart href="#selection">№ ${id} ${has(id)?'добавлен':'убран'} · Мой выбор (${chosen().length}) →</a>`;
-    noticeTimer=setTimeout(()=>$('#notice').replaceChildren(),3200);
-  }
-}
+const state={group:-1, frame:false, delivery:false, city:'', work:null, media:0, gallery:false, galleryIndex:0};
+const isDemo=w=>!w.sold&&w.id===3930;
 function priceOf(w){return w.price?new Intl.NumberFormat('ru-RU').format(w.price)+' ₽':'По запросу'}
 function card(w){
   return `<article class="card">
-   <button class="open" data-open="${w.id}"><span class="num">№ ${w.id}</span>
+   <button class="open" data-open="${w.id}"><span class="num">№ ${w.number}</span>
    <span class="art"><img src="${art(w.id,true)}" alt="" loading="${[3925,3929,3927].includes(w.id)?'eager':'lazy'}"></span>
-   <span class="caption">${w.title}</span><span class="grid-price">${priceOf(w)}</span></button>
-   <button class="choose" data-choose="${w.id}"></button>
+   <span class="caption">${w.title}</span><span class="grid-price">${w.sold?'Продано':priceOf(w)}</span>${isDemo(w)?'<span class="demo-status">Пример · Продано</span>':''}</button>
    ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${w.title}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
   </article>`;
 }
@@ -49,21 +21,20 @@ function render(){
   $$('.tabs button').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.group===state.group)));
   collection.innerHTML=series.map((g,i)=>{
     if(state.group!==-1&&state.group!==i)return '';
-    const feature=g.feature?`<div class="card feature"><button data-archive="${g.feature}"><img loading="lazy" alt="${archive.find(a=>a[0]===g.feature)[1]}" src="${art('p'+g.feature,true)}"><span>Из архива марки ${icon('external')}</span></button></div>`:'';
     return `<section aria-label="${g.title}">
     ${state.group===-1&&i===0?'':`<div class="series-note ${state.group===i?'first':''}"><h2>${g.title}<sup>${g.works.length}</sup></h2><p>${g.note}</p></div>`}
-    <div class="grid">${works.filter(w=>w.group===i).map(card).join('')}${feature}</div></section>`;
+    <div class="grid">${works.filter(w=>w.group===i).map(card).join('')}</div></section>`;
   }).join('');
-  update();
+
 }
 $('#photos').innerHTML=archive.map(([n,alt])=>`<button data-archive="${n}"><img loading="lazy" src="${art('p'+n,true)}" alt="${alt}"></button>`).join('');
 $('#contact').href=seller;
 render();
-const closeButton=`<button class="icon close" data-dismiss aria-label="Закрыть">${icon('plus')}</button>`;
+const closeButton=`<button class="icon close" data-dismiss aria-label="Закрыть">${icon('cross')}</button>`;
 const arrows=`<button data-step="-1" aria-label="Предыдущий">${icon('arrow','left')}</button><button data-step="1" aria-label="Следующий">${icon('arrow')}</button>`;
 const topbar=(text,nav=false)=>`<div class="topline"><strong ${nav?'':'id="dialog-title"'}>${text}</strong><div class="row-actions">${nav?arrows:''}${closeButton}</div></div>`;
 function show(content,sheet=false){
-  $('#notice').replaceChildren();
+
   panel.className=sheet?'sheet':'';
   panel.innerHTML=content;
   if(!panel.open)panel.showModal();
@@ -79,11 +50,11 @@ function mediaHTML(w){
   return `<button class="enlarge" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${w.title}${state.media?' на одежде':''}">${icon('zoom')}</button>
   ${items.length>1?`<div class="media-choices">${items.map((id,i)=>`<button data-media="${i}" aria-pressed="${state.media===i}"><img src="${art(id,true)}" alt="${i?'Фото на одежде '+i:'Оригинал'}"></button>`).join('')}</div>`:''}`;
 }
-function product(id,media=0,returning=false){
+function product(id,media=0){
   const w=find(id); if(!w)return;
-  state.work=w;state.media=media;state.returning=returning;
-  const price=priceOf(w);
-  show(topbar('№ '+w.id+' &nbsp; / &nbsp; '+series[w.group].title,true)+`
+  state.work=w;state.media=media;
+  const demo=isDemo(w);
+  show(topbar('№ '+w.number+' &nbsp; / &nbsp; '+series[w.group].title,true)+`
   <div class="product">
     <div class="media">${mediaHTML(w)}</div>
     <div class="info">
@@ -94,101 +65,84 @@ function product(id,media=0,returning=false){
         <div><dt>Год</dt><dd>${w.year||'Уточняется'}</dd></div>
         <div><dt>Формат</dt><dd>${w.format||'Уточняется'}</dd></div>
       </dl>
-      <div class="price-line"><span>Цена оригинала</span><strong>${price}</strong></div>
-      <div class="actionbar">
-        <button class="primary" data-add="${w.id}">${has(w.id)?'К моему выбору':'Выбрать оригинал'} ${icon('arrow')}</button>
+      <div class="price-line"><span>Цена оригинала</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>
+      ${demo?`<aside class="sample"><span>Пример статуса</span><strong>Продано</strong><small>Это пример оформления. Наличие «Бизона» можно уточнить у Натальи</small></aside>`:''}
+      ${w.sold?'':`<div class="options">
+        <label class="option"><input id="frame" type="checkbox" ${state.frame?'checked':''}> С рамой</label>
+        <label class="option"><input id="delivery" type="checkbox" ${state.delivery?'checked':''}> С доставкой</label>
       </div>
-      <div class="subtle">Раму и доставку можно добавить в заявке</div>
+      <input type="text" id="city" class="input" placeholder="Город доставки" autocomplete="address-level2" aria-label="Город доставки" maxlength="80" ${state.delivery?'':'hidden'}>
+      <div class="actionbar"><a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Запросить в Telegram ${icon('external')}</a></div>
+      <button id="copy" type="button" class="copy-request" aria-live="polite"></button>
+      <textarea id="message" aria-label="Текст заявки" readonly hidden></textarea>`}
     </div>
   </div>`);
+  if(!w.sold){$('#city').value=state.city;message()}
 }
 function help(){
   state.work=null;
   show(topbar('Как купить')+`<div class="inset help">
-   <p>Здесь можно купить оригинальные рисунки Натальи Пастуховой. Одежда на фотографиях осталась в архиве Hello Pepe</p>
-   <p>Добавьте работы знаком «+» или откройте рисунок, чтобы рассмотреть детали. В разделе «Мой выбор» отметьте, нужна ли рама или доставка</p>
-   <p>Нажмите «Открыть Telegram» и отправьте подготовленное сообщение Наталье. У работ два формата, А4 и А3. Наталья уточнит размер выбранного листа, наличие, стоимость и условия передачи</p>
-   <p class="muted">Подписи в каталоге описывают рисунки. Для заказа достаточно номера</p>
-   <button class="primary" data-cart>Мой выбор (${chosen().length}) ${icon('arrow')}</button>
+   <p>В каталоге продаются оригиналы на бумаге. Футболки и свитшоты на снимках — из архива марки</p>
+   <p>Откройте рисунок и отметьте, нужны ли вам рама и доставка. Нажмите «Запросить в Telegram» и отправьте Наталье сообщение с номером работы</p>
+   <p>Если в чате не появится черновик, вернитесь к рисунку и нажмите «Скопировать заявку»</p>
+   <p>Наталья уточнит наличие, формат листа (А4 или А3), цену и условия передачи</p>
+   <button class="primary" data-catalog>К работам ${icon('arrow')}</button>
    <a class="secondary" href="${seller}" target="_blank" rel="noopener noreferrer">Написать Наталье ${icon('external')}</a>
   </div>`,true);
 }
 function request(){
-  const lines=chosen().map(w=>`№ ${w.id} — ${w.title}, ${state.selected[w.id]?'с рамой':'без рамы'}`);
-  if(!lines.length)return '';
-  return ['Наталья, здравствуйте! Меня интересуют оригиналы Hello Pepe',...lines,state.delivery?'Нужна доставка'+(state.city.trim()?' в город '+state.city.trim():''):'Без доставки','Подскажите, пожалуйста, что есть в наличии, какого размера и сколько будет стоить?'].join('\n');
+  const w=state.work;
+  return [`Наталья, здравствуйте! Хочу купить оригинал № ${w.number} «${w.title}» из коллекции Hello Pepe ${state.frame?'с рамой':'без рамы'}.`,
+    state.delivery?'Нужна доставка'+(state.city.trim()?' ('+state.city.trim()+')':'')+'.':'Доставка не нужна.',
+    'Подскажите, пожалуйста, работа ещё в продаже? Какой у неё размер и сколько она стоит?'].join('\n');
 }
 function message(){
   if(!$('#message'))return;
   $('#message').value=request();
   $('#telegram').href=seller+'?text='+encodeURIComponent(request());
-  $('#copy').innerHTML='Скопировать заявку '+icon('copy');
-}
-function cart(){
-  state.work=null;
-  const selected=chosen();
-  show(topbar('Мой выбор ('+selected.length+')')+`<div class="inset">${!selected.length?
-    '<p>Здесь будут рисунки, которые вы отметите знаком «+»</p><button class="secondary" data-catalog>К работам '+icon('arrow')+'</button>':
-    selected.map(w=>`<div class="line-item">
-      <button data-item="${w.id}"><img src="${art(w.id,true)}" alt="${w.title}"></button>
-      <div><button data-item="${w.id}" class="link">${w.title}</button><div class="muted">№ ${w.id}</div>
-      <label class="option"><input type="checkbox" data-frame="${w.id}" ${state.selected[w.id]?'checked':''}> С рамой</label></div>
-      <button class="icon close" aria-label="Убрать ${w.title}" data-remove="${w.id}">${icon('plus')}</button>
-    </div>`).join('')+`
-      <div class="delivery">
-        <label class="option"><input type="checkbox" id="delivery" ${state.delivery?'checked':''}>Нужна доставка</label>
-        <input type="text" id="city" class="input" placeholder="Город доставки" autocomplete="address-level2" aria-label="Город доставки" maxlength="80" ${state.delivery?'':'hidden'}>
-      </div>
-      <label for="message">Заявка Наталье</label>
-      <textarea id="message" readonly></textarea>
-      <a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Открыть Telegram ${icon('external')}</a>
-      <button class="secondary" id="copy">Скопировать заявку</button>
-      <p class="subtle">Проверьте текст и отправьте его в чате @hello_pepe. Если Telegram откроется без текста, скопируйте заявку и вставьте её в чат</p>
-      <p class="subtle">Стоимость, наличие и доставку уточнит Наталья</p>
-    `}</div>`,true);
-  if($('#city'))$('#city').value=state.city;
-  message();
+  $('#copy').innerHTML=icon('copy-icon')+' Скопировать заявку';
 }
 async function copy(){
   const el=$('#message');let copied=false;
   try{await navigator.clipboard.writeText(el.value);copied=true}catch{
-    el.focus();el.select();el.setSelectionRange(0,el.value.length);
+    el.hidden=false;el.focus();el.select();el.setSelectionRange(0,el.value.length);
     try{copied=document.execCommand('copy')}catch{}
+    el.hidden=copied;
   }
-  $('#copy').textContent=copied?'Заявка скопирована':'Выделите текст и скопируйте его';
+  if($('#copy'))$('#copy').textContent=copied?'Заявка скопирована':'Выделите текст и скопируйте его';
 }
 function showFull(index,archiveMode){
   state.gallery=archiveMode;
   const w=state.work;
-  const entries=archiveMode?archive.map(([id,text])=>['p'+id,text]):images(w).map((id,i)=>[id,i?'На одежде':'Рисунок № '+w.id]);
+  const entries=archiveMode?archive.map(([id,text])=>['p'+id,text]):images(w).map((id,i)=>[id,i?'На одежде':'Рисунок № '+w.number]);
   state.galleryIndex=(index+entries.length)%entries.length;
   const [id,text]=entries[state.galleryIndex];
   const matched=archiveMode?works.find(v=>v.photos.includes(+id.slice(1))):null;
   full.innerHTML=topbar((state.galleryIndex+1)+' / '+entries.length,entries.length>1)+`
     <div class="viewport"><img data-zoom src="${art(id)}" alt="${text}"></div>
-    <div class="return">${matched?`<button data-match="${matched.id}">${matched.title} · № ${matched.id} ↗</button>`:text}</div>`;
+    <div class="return">${matched?`<button data-match="${matched.id}">${matched.title} · № ${matched.number} ↗</button>`:text}</div>`;
   if(!full.open)full.showModal();
 }
 function step(n){
   if(full.open)showFull(state.galleryIndex+n,state.gallery);
   else if(panel.open&&state.work){
-    const l=list();product(l[(l.indexOf(state.work)+l.length+n)%l.length].id,0,state.returning);
+    const l=list();product(l[(l.indexOf(state.work)+l.length+n)%l.length].id,0);
   }
 }
 function dismiss(){
   if(full.open)full.close();
-  else if(state.work&&state.returning)cart();
+
   else panel.close();
 }
 panel.oncancel=e=>{e.preventDefault();dismiss()};
-panel.onclose=()=>{if(!panel.open){state.work=null;state.returning=false}};
+panel.onclose=()=>{if(!panel.open){state.work=null}};
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea')||!(full.open||panel.open))return;
  if(['ArrowRight','ArrowLeft'].includes(e.key))step(e.key==='ArrowRight'?1:-1);
 });
 document.addEventListener('change',e=>{
   const el=e.target;
-  if(el.dataset.frame){state.selected[el.dataset.frame]=el.checked;update();message()}
+  if(el.id==='frame'){state.frame=el.checked;message()}
   if(el.id==='delivery'){state.delivery=el.checked;$('#city').hidden=!el.checked;message()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='city'){state.city=e.target.value;message()}});
@@ -203,11 +157,6 @@ document.addEventListener('click',e=>{
   if('group' in d){state.group=+d.group; render();b.scrollIntoView({block:'nearest',inline:'center'})}
   if('size' in d){collection.classList.toggle('large',d.size==='large');$$('[data-size]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}
   if(d.open)product(d.open,+d.photo||0);
-  if(d.item)product(d.item,0,true);
-  if(d.choose)choose(d.choose,true);
-  if(d.add){if(!has(d.add))choose(d.add,false);cart()}
-  if(d.remove){choose(d.remove,false);cart()}
-  if('cart' in d){e.preventDefault();cart()}
   if('help' in d)help();
   if('catalog' in d){panel.close();$('#catalog').scrollIntoView()}
   if('dismiss' in d)dismiss();

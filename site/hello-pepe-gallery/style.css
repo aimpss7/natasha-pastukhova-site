@@ -264,3 +264,108 @@ textarea{resize:vertical;min-height:145px;margin:8px 0}
  .enlarge:only-child{height:49dvh}
 }
 @media(max-width:360px){.card .caption{font-size:14px}.card .mini img{height:23px;width:23px}}
+
+/* Рисунок с мешочка, история марки и прямой запрос */
+.direct-contact{gap:4px}
+.direct-contact svg{width:14px;height:14px}
+.close svg{transform:none}
+.intro{display:grid;grid-template-columns:1fr 2.85fr 1fr;grid-template-areas:'print name shot' 'print lead shot';gap:1.55vw 2.1vw;align-items:center;padding:clamp(22px,2.4vw,48px) 0 clamp(36px,4.4vw,90px)}
+.intro .mast{grid-area:name;padding:0;align-self:end}
+.intro .mast h1{font-size:min(8.05vw,165px);letter-spacing:-.055em;line-height:1.02;word-spacing:-.2em;margin-right:-.03em}
+.mast h1 span{display:inline-block}
+.intro .mast p{margin:2.05vw 0 0;font-size:clamp(16px,1.56vw,30px);letter-spacing:-.035em;line-height:1.05}
+.symbol{grid-area:print;justify-self:center;width:78%;max-width:275px;transition:transform .35s ease}
+.symbol img{width:100%;height:auto;aspect-ratio:1158/1804}
+.lead{grid-area:lead;align-self:start;margin:0 auto;width:91%;max-width:66ch;font-size:clamp(15px,1.22vw,24px);letter-spacing:-.018em;line-height:1.3;text-wrap:pretty}
+.lead p+p{margin-top:.65em}
+.snapshot{grid-area:shot;transform:rotate(4deg);width:84%;justify-self:center;margin-top:12%;transition:transform .35s ease}
+.snapshot img{width:100%;height:auto;box-shadow:0 6px 11px -6px #37251144}
+.snapshot span{font:clamp(13px,1.08vw,20px)/1.1 var(--heading);display:block;margin-top:12px;letter-spacing:-.03em}
+.story{justify-content:center;align-items:center;grid-template-columns:min(28vw,440px) min(39vw,680px);gap:5vw}
+.pouch img{max-height:62vh;margin:auto}
+.story h2{font-size:clamp(42px,4.8vw,95px);margin-bottom:2vw;line-height:1.07}
+.story p{max-width:32ch}
+.series-note h2,.info h2,.story h2,.photo-nav h3,.sheet .topline strong{font-kerning:normal;word-spacing:-.21em;letter-spacing:-.055em;line-height:1.08}
+.series-note h2 sup{letter-spacing:-.045em;margin-left:.4em}
+.series-note h2{font-size:clamp(33px,4.1vw,79px)}
+.series-note p{max-width:35ch}
+.micro,.num{word-spacing:-.18em;letter-spacing:-.035em}
+.options{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:8px}
+.options label{padding-right:7px}
+.options input{width:17px;height:17px}
+.info dl{margin:20px 0 12px}
+.price-line{margin-bottom:6px}
+.copy-request{display:flex;align-items:center;gap:7px;justify-content:center;min-height:44px;width:100%;color:#55554f;font-size:14px;margin-top:5px}
+.copy-request svg{height:16px;width:16px}
+#city{margin:0 0 10px}
+.demo-status{position:absolute;top:calc(4.7% - 1px);right:4.7%;font-size:clamp(12px,.98vw,20px);color:var(--ink);letter-spacing:-.02em;display:inline-flex;align-items:center;gap:5px}
+.sample{display:grid;grid-template-columns:1fr auto;align-items:center;border:1px dashed #bfbeb8;padding:12px;margin:6px 0 10px;font-size:14px;gap:6px}
+.sample small{grid-column:span 2;color:#55554f;font-size:13px}
+.sample strong{font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.sample strong:before,.demo-status:before{content:'';width:8px;height:8px;border-radius:50%;background:#c6452a}
+@media(hover:hover){
+  .symbol:hover{transform:rotate(-3deg)}
+  .snapshot:hover{transform:rotate(0) scale(1.02)}
+  .copy-request:hover{text-decoration:underline;text-underline-offset:3px}
+}
+@media(max-width:930px){
+ .intro{grid-template-columns:1fr 3fr;grid-template-areas:'print name' 'print lead';gap:22px 2vw}
+ .intro .mast h1{font-size:10vw}
+ .intro .mast p{margin-top:3vw;font-size:2.3vw}
+ .symbol{width:94%}
+ .snapshot{display:none}
+ .lead{font-size:15px}
+ .price-line strong{font-size:20px}
+ .story{grid-template-columns:30% auto;gap:5vw}
+ .story h2{font-size:5.7vw}
+ .info{min-width:0}
+}
+@media(max-width:720px){
+ .bar{gap:clamp(11px,3.8vw,24px)}
+ .direct-contact{gap:3px}
+ .direct-contact svg{width:12px}
+ .intro{grid-template-columns:22% 1fr;grid-template-areas:'print name' 'lead lead';gap:18px 3.2vw;padding:15px 0 20px}
+ .intro .mast{align-self:center;text-align:left}
+ .symbol{width:100%;max-width:100px}
+ .intro .mast h1{font-size:11.2vw;line-height:1.04;letter-spacing:-.058em;word-spacing:-.22em}
+ .intro .mast p{font-size:clamp(15px,4.5vw,25px);max-width:22ch;line-height:1.07;margin-top:4.3vw;letter-spacing:-.035em}
+ .lead{font-size:clamp(14px,3.85vw,18px);width:100%;line-height:1.27;letter-spacing:-.018em}
+ .lead p+p{margin-top:.6em}
+ .series-note h2{font-size:clamp(25px,7vw,41px)}
+ .story{gap:16px;grid-template-columns:32% auto}
+ .story h2{font-size:6.25vw;margin-bottom:12px}
+ .story p{font-size:14px}
+ .info{padding-top:14px}
+ .info dl{margin:12px 0 6px}
+ .info h2{line-height:1.08;font-size:clamp(24px,6.8vw,37px)}
+ .options{margin:0}
+ .options label{min-height:37px}
+ .enlarge{height:38dvh}
+ .enlarge:only-child{height:45dvh}
+ .demo-status{font-size:11px;top:12px;right:9px;gap:3px}
+ .demo-status:before{width:6px;height:6px}
+ .copy-request{margin-top:8px}
+ .topline strong{font-size:13px}
+ .sheet .topline strong{font-size:26px}
+ .actionbar{padding-block:5px 8px}
+}
+@media(max-width:360px){.bar{gap:10px;font-size:12px}.demo-status{font-size:10px;right:6px}.direct-contact svg{display:none}.topline strong{font-size:12px}}
+
+.intro .mast h1{margin:0}
+#brand-symbol{width:clamp(280px,31vw,510px);height:auto;margin:auto}
+.intro .mast p{margin:1vw 0 0}
+.symbol{width:82%;transform:rotate(-4deg);margin-bottom:5%}
+.symbol img{aspect-ratio:1135/1386;box-shadow:none;filter:drop-shadow(1px 5px 5px #37251119)}
+.pouch img{width:76%;height:auto;max-height:54vh}
+.pouch-link{font:clamp(15px,1.3vw,26px)/1.2 var(--heading);margin-top:22px;letter-spacing:-.045em;word-spacing:-.17em;text-align:left}
+.intro{padding-block:clamp(8px,1vw,24px) clamp(28px,3vw,60px);row-gap:1.2vw}
+@media(max-width:930px){.symbol{width:97%}.intro .mast p{margin-top:8px}.intro{row-gap:16px}}
+@media(max-width:720px){
+ .intro{padding-top:6px;grid-template-columns:26% 1fr;gap:18px 5%}
+ #brand-symbol{width:86%;margin:0 0 0 5%}
+ .intro .mast p{margin-top:7px;max-width:none;text-align:center;font-size:clamp(14px,4vw,25px);text-wrap:balance}
+ .symbol{margin-left:7px;transform:rotate(-3deg)}
+ .pouch img{width:98%}.pouch-link{margin-top:12px;font-size:14px}
+}
+
+@media(max-width:720px){.actionbar{position:static;margin-bottom:0}.copy-request{margin-top:0}}
