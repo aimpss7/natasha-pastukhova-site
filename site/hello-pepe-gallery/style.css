@@ -696,3 +696,23 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
  .intro .mast{width:94%;justify-self:center;align-self:center;transform:translateY(-3%)}
  #brand-symbol{width:100%}
 }
+
+@media(max-width:720px){
+ .intro-collage{margin-top:-17px}
+ .bar>*{font-size:clamp(11px,3.15vw,13px)}
+ .bar .home{font-size:inherit}
+ .photo-nav h2{font-size:clamp(25px,6.8vw,28px)}
+}
+
+.colophon-row{border-bottom:0;padding-block:clamp(18px,2.1vw,30px)}
+.colophon-motto{display:grid;grid-template-columns:auto auto;column-gap:.22em;row-gap:.025em;align-items:baseline;color:var(--ink)}
+.colophon-motto span{margin:0}
+.colophon-info{border-top:1px solid var(--line);padding-block:10px 0;color:var(--ink)}
+.colophon-info span{color:inherit}
+@media(max-width:720px){
+ .colophon-row{padding:18px 8px 20px;gap:14px}
+ .colophon-motto{font-size:clamp(22px,6.15vw,29px);line-height:1.16}
+ .colophon-info{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;font-size:clamp(10px,2.9vw,13px);padding-top:7px}
+ .colophon-info span{grid-column:auto;margin:0;white-space:normal;line-height:1.2}
+ .colophon-info a{min-height:44px}
+}

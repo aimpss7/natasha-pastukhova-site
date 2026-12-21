@@ -59,7 +59,37 @@ function render(){
   keepShortWords(collection); opticalKerning(collection);
 
 }
-$('#photos').innerHTML=archive.map(([n,alt])=>`<button data-archive="${n}"><img loading="lazy" src="${art('p'+n,true)}" alt="${alt}"></button>`).join('');
+const photoRatios={1:[524,640],2:[640,427],3:[640,427],4:[640,427],5:[640,414],21:[514,640]};
+const photoStrip=$('#photos');
+function archiveStripHTML(clone=false){
+  return archive.map(([n,alt])=>{
+    const [width,height]=photoRatios[n]||[640,640];
+    return `<button data-archive="${n}" ${clone?'data-clone="true" aria-hidden="true" tabindex="-1"':''}><img loading="lazy" src="${art('p'+n,true)}" width="${width}" height="${height}" alt="${clone?'':alt}"></button>`;
+  }).join('');
+}
+photoStrip.innerHTML=archiveStripHTML(true)+archiveStripHTML()+archiveStripHTML(true);
+const firstOriginal=photoStrip.querySelector('button:not([data-clone])');
+let archiveCycle=0,archiveScrollTimer=0;
+function repositionArchive(){
+  const nextCycle=firstOriginal.offsetLeft-photoStrip.firstElementChild.offsetLeft;
+  if(!nextCycle)return;
+  const ratio=archiveCycle?photoStrip.scrollLeft/archiveCycle-1:0;
+  archiveCycle=nextCycle;
+  photoStrip.scrollLeft=archiveCycle*(1+ratio);
+}
+function wrapArchive(){
+  if(!archiveCycle)return;
+  const x=photoStrip.scrollLeft;
+  if(x<archiveCycle-1||x>=archiveCycle*2-1){
+    photoStrip.scrollLeft=archiveCycle+((x-archiveCycle)%archiveCycle+archiveCycle)%archiveCycle;
+  }
+}
+repositionArchive();
+new ResizeObserver(repositionArchive).observe(photoStrip);
+photoStrip.addEventListener('scroll',()=>{
+  clearTimeout(archiveScrollTimer);
+  archiveScrollTimer=setTimeout(wrapArchive,160);
+},{passive:true});
 $('#contact').href=seller;
 render();
 const closeButton=`<button class="icon close" data-dismiss aria-label="Закрыть">${icon('cross')}</button>`;
@@ -210,28 +240,28 @@ document.addEventListener('click',e=>{
 });
 
 
-// Each opening pairs four real archive images with their originals and one additional drawing.
+// Select archive photographs independently and exclude their matching drawings.
 function shuffled(items){
   const copy=[...items];
   for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
   return copy;
 }
 function buildCollage(){
-  const hasHeroPhoto=w=>w.photos.some(id=>id!==17);
-  const pairs=shuffled(works.filter(hasHeroPhoto)).slice(0,4);
-  const extra=shuffled(works.filter(w=>!pairs.includes(w)))[0];
+  const chosenPhotos=shuffled(archive.filter(([id])=>id!==1&&id!==17)).slice(0,4);
+  const photoIds=new Set(chosenPhotos.map(([id])=>id));
+  const chosenWorks=shuffled(works.filter(w=>!w.photos.some(id=>photoIds.has(id))&&!(w.id===3924&&photoIds.has(2)))).slice(0,5);
   // Drawing slots remain separated even after mirroring and positional jitter.
   // Archive photographs sit beneath them and may overlap the edges of the paper.
   const slots=[
     [[1,20,14,38],[2,14,32,41]], [[13,2,9,30],[18,1,23,43]],
-    [[48,0,14,24],[48,3,33,40]], [[66,1,9,26],[74,10,23,40]],
-    [[82,32,16,40],[4,53,34,43]], [[90,57,9,39],[45,31,23,42]],
-    [[12,66,17,31],[55,58,39,39]], [[31.5,73,9,26],[74,57,23,41]],
+    [[48,0,14,24],[48,11,33,37]], [[66,1,9,26],[74,10,23,40]],
+    [[82,32,16,40],[4,53,30,43]], [[90,57,9,39],[45,31,23,42]],
+    [[12,66,17,31],[54,58,32,39]], [[31.5,73,9,26],[74,57,23,41]],
     [[43.5,80,7.5,19],[19,60,21,37]]
   ];
   const mirror=Math.random()<.5;
-  const pieces=pairs.flatMap(w=>[{kind:'photo',id:shuffled(w.photos.filter(id=>id!==17))[0],title:w.title},{kind:'art',id:w.id,title:w.title}]);
-  pieces.push({kind:'art',id:extra.id,title:extra.title});
+  const pieces=chosenPhotos.flatMap(([id,title],i)=>[{kind:'photo',id,title},{kind:'art',id:chosenWorks[i].id,title:chosenWorks[i].title}]);
+  pieces.push({kind:'art',id:chosenWorks[4].id,title:chosenWorks[4].title});
   const collage=$('.intro-collage');
   pieces.forEach((piece,i)=>{
     const button=document.createElement('button');
@@ -244,6 +274,7 @@ function buildCollage(){
     for(const [j,key] of ['desktop','mobile'].entries()){
       let [x,y,w,h]=slots[i][j];
       x=key==="mobile"&&mirror?100-x-w:x;
+      if(key==="mobile"&&mirror&&i===1)y+=8;
       x=Math.max(0,Math.min(100-w,x+(Math.random()-.5)*2));
       y=Math.max(0,Math.min(100-h,y+(Math.random()-.5)*4));
       for(const [name,value] of [['x',x],['y',y],['w',w],['h',h]])button.style.setProperty(`--${key}-${name}`,value+'%');
@@ -252,7 +283,35 @@ function buildCollage(){
     button.append(image);collage.append(button);
   });
 }
+function trimCollageSlivers(){
+  const stage=$('.intro-collage');
+  const artwork=[...stage.querySelectorAll('.collage-art')].map(button=>{
+    const img=button.querySelector('img');
+    const scale=Math.min(button.offsetWidth/img.naturalWidth,button.offsetHeight/img.naturalHeight);
+    const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+    const left=button.offsetLeft+(button.offsetWidth-w)/2,top=button.offsetTop+(button.offsetHeight-h)/2;
+    return {left,top,right:left+w,bottom:top+h};
+  });
+  const gap=Math.max(6,Math.min(14,stage.clientWidth*.018));
+  stage.querySelectorAll('.collage-photo').forEach(button=>{
+    const left=button.offsetLeft,top=button.offsetTop,right=left+button.offsetWidth,bottom=top+button.offsetHeight;
+    let t=0,r=0,b=0,l=0;
+    artwork.forEach(a=>{
+      if(left>=a.right||right<=a.left||top>=a.bottom||bottom<=a.top)return;
+      if(left<a.left&&a.left-left<gap)l=Math.max(l,a.left-left+2);
+      if(right>a.right&&right-a.right<gap)r=Math.max(r,right-a.right+2);
+      if(top<a.top&&a.top-top<gap)t=Math.max(t,a.top-top+2);
+      if(bottom>a.bottom&&bottom-a.bottom<gap)b=Math.max(b,bottom-a.bottom+2);
+    });
+    button.style.clipPath=`inset(${t}px ${r}px ${b}px ${l}px)`;
+  });
+}
 buildCollage();
+const collageImages=$$('.intro-collage img');
+Promise.allSettled(collageImages.map(img=>img.decode())).then(()=>{
+  trimCollageSlivers();
+  new ResizeObserver(trimCollageSlivers).observe($('.intro-collage'));
+});
 keepShortWords(document.body); opticalKerning(document.body);
 
 // Mobile reveals each remaining image once, retaining the completed composition.
@@ -283,6 +342,9 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
   reducedMotion.addEventListener('change',scheduleCollage);
   updateCollage();
 }
+
+
+
 
 
 
