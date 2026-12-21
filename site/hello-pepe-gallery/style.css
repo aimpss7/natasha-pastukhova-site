@@ -698,7 +698,7 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
 }
 
 @media(max-width:720px){
- .intro-collage{margin-top:-17px}
+ .intro-collage{margin-top:-34px}
  .bar>*{font-size:clamp(11px,3.15vw,13px)}
  .bar .home{font-size:inherit}
  .photo-nav h2{font-size:clamp(25px,6.8vw,28px)}
@@ -716,4 +716,5 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
  .colophon-info span{grid-column:auto;margin:0;white-space:normal;line-height:1.2}
  .colophon-info a{min-height:44px}
 }
+
 

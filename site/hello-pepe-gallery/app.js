@@ -252,13 +252,17 @@ function buildCollage(){
   const chosenWorks=shuffled(works.filter(w=>!w.photos.some(id=>photoIds.has(id))&&!(w.id===3924&&photoIds.has(2)))).slice(0,5);
   // Drawing slots remain separated even after mirroring and positional jitter.
   // Archive photographs sit beneath them and may overlap the edges of the paper.
-  const slots=[
-    [[1,20,14,38],[2,14,32,41]], [[13,2,9,30],[18,1,23,43]],
-    [[48,0,14,24],[48,11,33,37]], [[66,1,9,26],[74,10,23,40]],
-    [[82,32,16,40],[4,53,30,43]], [[90,57,9,39],[45,31,23,42]],
-    [[12,66,17,31],[54,58,32,39]], [[31.5,73,9,26],[74,57,23,41]],
-    [[43.5,80,7.5,19],[19,60,21,37]]
+  const desktopSlots=[
+    [1,20,14,38],[13,2,9,30],[48,0,14,24],[66,1,9,26],
+    [82,32,16,40],[90,57,9,39],[12,66,17,31],[31.5,73,9,26],[43.5,80,7.5,19]
   ];
+  // The central images connect all parts of the mobile collage. Artwork slots do not touch.
+  const mobileLayouts=[
+    [[17,16,43,39],[5,0,25,39],[49,14,47,39],[65,17,27,38],[1,46,43,48],[33,23,26,36],[34,54,54,43],[54,65,28,33],[7,59,22,39]],
+    [[17,15,48,43],[5,1,25,38],[52,20,45,37],[73,23,23,36],[0,49,44,46],[38,20,24,34],[31,52,55,44],[44,63,25,36],[7,59,24,38]],
+    [[15,14,46,43],[3,0,25,36],[44,22,52,39],[70,14,25,36],[1,44,45,48],[37,16,25,41],[32,57,60,39],[58,63,27,36],[6,57,27,39]]
+  ];
+  const mobileSlots=mobileLayouts[Math.floor(Math.random()*mobileLayouts.length)];
   const mirror=Math.random()<.5;
   const pieces=chosenPhotos.flatMap(([id,title],i)=>[{kind:'photo',id,title},{kind:'art',id:chosenWorks[i].id,title:chosenWorks[i].title}]);
   pieces.push({kind:'art',id:chosenWorks[4].id,title:chosenWorks[4].title});
@@ -272,9 +276,9 @@ function buildCollage(){
     button.setAttribute('aria-label',image.alt);
     button.dataset[piece.kind==='photo'?'archive':'open']=piece.id;
     for(const [j,key] of ['desktop','mobile'].entries()){
-      let [x,y,w,h]=slots[i][j];
+      let [x,y,w,h]=(j===0?desktopSlots:mobileSlots)[i];
       x=key==="mobile"&&mirror?100-x-w:x;
-      if(key==="mobile"&&mirror&&i===1)y+=8;
+      if(key==="mobile"&&mirror&&i===1)y+=14;
       x=Math.max(0,Math.min(100-w,x+(Math.random()-.5)*2));
       y=Math.max(0,Math.min(100-h,y+(Math.random()-.5)*4));
       for(const [name,value] of [['x',x],['y',y],['w',w],['h',h]])button.style.setProperty(`--${key}-${name}`,value+'%');
@@ -342,6 +346,7 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
   reducedMotion.addEventListener('change',scheduleCollage);
   updateCollage();
 }
+
 
 
 
