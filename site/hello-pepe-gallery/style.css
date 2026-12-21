@@ -689,3 +689,10 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
  .intro-subtitle{line-height:1.15}
  .colophon-motto{line-height:1.14;letter-spacing:-.04em}
 }
+
+@media(min-width:721px){
+ .intro{grid-template-columns:1fr 2.45fr 1fr;row-gap:12px;padding-top:20px}
+ .intro-collage{height:clamp(390px,34vw,500px)}
+ .intro .mast{width:94%;justify-self:center;align-self:center;transform:translateY(-3%)}
+ #brand-symbol{width:100%}
+}

@@ -220,12 +220,14 @@ function buildCollage(){
   const hasHeroPhoto=w=>w.photos.some(id=>id!==17);
   const pairs=shuffled(works.filter(hasHeroPhoto)).slice(0,4);
   const extra=shuffled(works.filter(w=>!pairs.includes(w)))[0];
+  // Drawing slots remain separated even after mirroring and positional jitter.
+  // Archive photographs sit beneath them and may overlap the edges of the paper.
   const slots=[
-    [[1,16,12,43],[3,12,29,39]], [[12,1,10,37],[20,0,23,44]],
-    [[82,12,15,43],[48,7,30,39]], [[76,0,10,37],[72,14,24,43]],
-    [[3,48,15,38],[10,49,32,43]], [[13,47,10,43],[35,34,24,45]],
-    [[81,51,14,42],[62,57,32,39]], [[91,41,9,47],[49,47,24,49]],
-    [[1,0,9,34],[32,65,21,34]]
+    [[1,20,14,38],[2,14,32,41]], [[13,2,9,30],[18,1,23,43]],
+    [[48,0,14,24],[48,3,33,40]], [[66,1,9,26],[74,10,23,40]],
+    [[82,32,16,40],[4,53,34,43]], [[90,57,9,39],[45,31,23,42]],
+    [[12,66,17,31],[55,58,39,39]], [[31.5,73,9,26],[74,57,23,41]],
+    [[43.5,80,7.5,19],[19,60,21,37]]
   ];
   const mirror=Math.random()<.5;
   const pieces=pairs.flatMap(w=>[{kind:'photo',id:shuffled(w.photos.filter(id=>id!==17))[0],title:w.title},{kind:'art',id:w.id,title:w.title}]);
@@ -241,7 +243,7 @@ function buildCollage(){
     button.dataset[piece.kind==='photo'?'archive':'open']=piece.id;
     for(const [j,key] of ['desktop','mobile'].entries()){
       let [x,y,w,h]=slots[i][j];
-      x=mirror?100-x-w:x;
+      x=key==="mobile"&&mirror?100-x-w:x;
       x=Math.max(0,Math.min(100-w,x+(Math.random()-.5)*2));
       y=Math.max(0,Math.min(100-h,y+(Math.random()-.5)*4));
       for(const [name,value] of [['x',x],['y',y],['w',w],['h',h]])button.style.setProperty(`--${key}-${name}`,value+'%');
@@ -281,6 +283,8 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
   reducedMotion.addEventListener('change',scheduleCollage);
   updateCollage();
 }
+
+
 
 
 
