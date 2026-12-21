@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffefa">
+  <meta name="description" content="30 оригинальных рисунков Натальи Пастуховой. Архив уральской марки одежды Hello Pepe и каталог работ на бумаге">
+  <title>Hello Pepe — оригиналы принтов Натальи Пастуховой</title>
+  <link rel="preload" as="font" type="font/woff" href="assets/Rene-Regular.woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 9V6a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m3 12 6 6L21 5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M1 12h21M13 3l9 9-9 9"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><path d="M7 7h14v14H7zM3 17V3h14"/></symbol>
+</svg>
+<header>
+  <nav class="bar" aria-label="Навигация">
+    <a class="home" href="#catalog">Каталог</a>
+    <a href="#archive">Архив<span class="wide"> марки</span></a>
+    <button data-help>Как купить</button>
+    <button data-cart class="cart"><svg aria-hidden="true"><use href="#bag"/></svg><span class="wide">Мой выбор</span> <span class="count">(0)</span></button>
+  </nav>
+</header>
+<main>
+  <div class="mast">
+    <h1 lang="en">Hello Pepe</h1>
+    <p>Оригиналы принтов Натальи Пастуховой</p>
+  </div>
+  <div class="toolbar" id="catalog">
+    <div class="tabs" aria-label="Серии" role="group"></div>
+    <div class="layout" role="group" aria-label="Масштаб каталога">
+      <button data-size="large" title="Крупные работы" aria-label="Крупные работы" aria-pressed="false"><i></i></button>
+      <button data-size="normal" title="Сетка" aria-label="Сетка" aria-pressed="true"><i></i></button>
+    </div>
+  </div>
+  <div id="collection"></div>
+  <section id="archive">
+    <div class="story">
+      <h2>100% хлопок,<br>100% Урал</h2>
+      <div>
+        <p>В начале 2010-х футболки Hello Pepe можно было найти в екатеринбургских магазинах SaraFUN и «Roomошная». На них жили северные звери и бородачи в свитерах из собственных бород</p>
+        <p>Наталья Пастухова рисовала эти принты на бумаге и выпускала вещи маленькими тиражами. Спустя годы она нашла оригиналы. Тридцать из них собраны здесь</p>
+      </div>
+    </div>
+    <div class="photo-nav"><h3>Архив марки <sup>21</sup></h3><div>
+      <button data-scroll="-1" aria-label="Назад по архиву"><svg class="left"><use href="#arrow"/></svg></button>
+      <button data-scroll="1" aria-label="Вперёд по архиву"><svg><use href="#arrow"/></svg></button>
+    </div></div>
+    <div id="photos"></div>
+  </section>
+</main>
+<footer><span>© Наталья Пастухова</span><a id="contact" target="_blank" rel="noopener noreferrer">Telegram <svg><use href="#external"/></svg></a><a href="#top">Наверх ↑</a></footer>
+<dialog id="panel" aria-labelledby="dialog-title"></dialog>
+<dialog id="full" aria-label="Увеличенное изображение"></dialog>
+<div id="notice" role="status"></div>
+</body>
+</html>
