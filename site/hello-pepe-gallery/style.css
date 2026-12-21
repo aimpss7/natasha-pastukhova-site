@@ -1,5 +1,6 @@
+@font-face{font-family:"Gallery Sans";src:url(assets/InterVariable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:Rene;src:url(assets/Rene-Regular.woff) format("woff");font-weight:400;font-display:swap}
-:root{--ground:#f6f6f4;--ink:#181815;--muted:#696963;--line:#dadad5;--pad:clamp(12px,1.9vw,40px);--gap:clamp(5px,.6vw,14px);--heading:Rene,Arial,sans-serif;--nav:60px;font:15px/1.35 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;color:var(--ink);background:var(--ground);scroll-padding-top:var(--nav);-webkit-font-smoothing:antialiased}
+:root{--ground:#f6f6f4;--ink:#181815;--muted:#696963;--line:#dadad5;--pad:clamp(12px,1.9vw,40px);--gap:clamp(5px,.6vw,14px);--heading:Rene,"Gallery Sans",Arial,sans-serif;--body:"Gallery Sans",Arial,sans-serif;--nav:60px;font:400 15px/1.35 var(--body);letter-spacing:-.02em;color:var(--ink);background:var(--ground);scroll-padding-top:var(--nav);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,dl,dd,figure{margin:0}
 body:has(dialog[open]){overflow:hidden}
@@ -9,7 +10,7 @@ a,button{cursor:pointer;color:inherit;text-decoration:none;touch-action:manipula
 button{border:0;background:none;padding:0}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #264a92;outline-offset:2px}
 h1,h2,h3{font-family:var(--heading);font-weight:400;line-height:1.04;letter-spacing:-.035em;text-wrap:balance}
-sup{font-family:Arial,sans-serif;letter-spacing:-.03em;font-size:.55em;vertical-align:top;display:inline-block;margin-left:.23em;line-height:1.35}
+sup{font-family:var(--body);letter-spacing:-.03em;font-size:.55em;vertical-align:top;display:inline-block;margin-left:.23em;line-height:1.35}
 svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
 .icons{position:absolute;height:0;width:0;pointer-events:none}
 img{display:block;max-width:100%;object-fit:contain}
@@ -576,7 +577,7 @@ footer.colophon{padding-block:clamp(22px,3vw,54px) max(16px,env(safe-area-inset-
 .c7{left:8%;top:50%;--w:68%;--delay:760ms;z-index:3}
 .c8{left:56%;top:58%;--w:43%;--delay:900ms;z-index:4}
 @keyframes collage-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-.product .info dl dt,.product .price-line span{font-family:"Helvetica Neue",Arial,sans-serif;font-size:var(--type-body);letter-spacing:-.02em;word-spacing:normal}
+.product .info dl dt,.product .price-line span{font-family:var(--body);font-size:var(--type-body);letter-spacing:-.02em;word-spacing:normal}
 .product .info dl dd{font-family:var(--heading);font-size:var(--type-medium)}
 .product .info dl dd:last-child{font-weight:400}
 @media(min-width:721px){
@@ -718,3 +719,5 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
 }
 
 
+
+:root{font-optical-sizing:none}
