@@ -721,3 +721,7 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
 
 
 :root{font-optical-sizing:none}
+
+/* Small archival thumbnails share the softer tone of the original sheet display. */
+.mini,.media-choices button:not([data-media="0"]){background-color:var(--field)}
+.mini img,.media-choices button:not([data-media="0"]) img{filter:grayscale(50%);opacity:.86}

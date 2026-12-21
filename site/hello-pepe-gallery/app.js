@@ -277,6 +277,10 @@ function buildCollage(){
     button.dataset[piece.kind==='photo'?'archive':'open']=piece.id;
     for(const [j,key] of ['desktop','mobile'].entries()){
       let [x,y,w,h]=(j===0?desktopSlots:mobileSlots)[i];
+      if(key==="mobile"){
+        const scale=piece.kind==="photo"?.84+Math.random()*.10:.90+Math.random()*.07;
+        x+=w*(1-scale)/2;y+=h*(1-scale)/2;w*=scale;h*=scale;
+      }
       x=key==="mobile"&&mirror?100-x-w:x;
       if(key==="mobile"&&mirror&&i===1)y+=14;
       x=Math.max(0,Math.min(100-w,x+(Math.random()-.5)*2));
@@ -329,11 +333,11 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
     const active=mobile.matches&&!reducedMotion.matches;
     document.body.classList.toggle('scroll-collage',active);
     if(!active)return;
-    const distance=Math.min(220,Math.max(120,Math.round(innerHeight*.21)));
+    const distance=Math.min(160,Math.max(100,Math.round(innerHeight*.17)));
 
     const top=$('header').getBoundingClientRect().bottom;
     const progress=Math.max(0,Math.min(1,(top-windowEl.getBoundingClientRect().top)/distance));
-    revealed=Math.max(revealed,Math.min(photos.length,3+Math.floor(progress*(photos.length-3)+.001)));
+    revealed=Math.max(revealed,Math.min(photos.length,3+(progress>0?1+Math.floor(progress*(photos.length-4)+.001):0)));
     photos.forEach((photo,i)=>{
       const reveal=i<revealed?1:0;
       photo.style.setProperty('--reveal',reveal);
@@ -346,6 +350,7 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
   reducedMotion.addEventListener('change',scheduleCollage);
   updateCollage();
 }
+
 
 
 
