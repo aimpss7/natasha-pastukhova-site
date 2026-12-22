@@ -187,8 +187,12 @@ function mediaHTML(w){
   return `<button class="enlarge${state.media===0&&showsSold(w)?' sold-art':''}" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${w.title}${state.media?' на одежде':''}">${state.media===0?soldSticker(w):''}${icon('zoom')}</button>
   ${items.length>1?`<div class="media-choices">${items.map((id,i)=>`<button data-media="${i}" aria-pressed="${state.media===i}"><img src="${art(id,true)}" alt="${i?'Фото на одежде '+i:'Оригинал'}"></button>`).join('')}</div>`:''}`;
 }
+function trackGallery(type,w=null,detail=''){
+  window.galleryAnalytics?.track(type,w?'№ '+w.number+' '+w.title:'',detail);
+}
 function product(id,media=0){
   const w=find(id); if(!w)return;
+  trackGallery('work_open',w,media?'На одежде':'Оригинал');
   state.work=w;state.media=media;
   const demo=isDemo(w);
   show(`<div class="topline product-tools"><div class="row-actions">${arrows}${closeButton}</div></div>`+`
@@ -222,6 +226,7 @@ function product(id,media=0){
   if(!w.sold){$('#city').value=state.city;message()}
 }
 function help(){
+  trackGallery('help_open');
   state.work=null;
   show(topbar('Как купить')+`<div class="inset help">
    <p>В продаже оригиналы рисунков на бумаге. На фото одежда из архива марки.</p>
@@ -342,6 +347,8 @@ function handleCityKey(event){
   }
 }
 function showFull(index,archiveMode){
+  if(archiveMode)trackGallery('archive_open');
+  else trackGallery('media_view',state.work,index?'На одежде':'Оригинал');
   state.gallery=archiveMode;
   const w=state.work;
   const entries=archiveMode?archive.map(([id,text])=>['p'+id,text]):images(w).map((id,i)=>[id,i?'На одежде':'Рисунок № '+w.number]);
@@ -374,6 +381,7 @@ document.addEventListener('keydown',e=>{
 });
 function setDeliveryMode(mode){
   state.delivery=mode;
+  if(mode)trackGallery('delivery_select',state.work,mode==='ekb'?'Екатеринбург':'Другой город');
   $('#delivery-ekb').checked=mode==='ekb';
   $('#delivery-other').checked=mode==='other';
   const city=$('#city');
@@ -386,7 +394,7 @@ function setDeliveryMode(mode){
 }
 document.addEventListener('change',e=>{
   const el=e.target;
-  if(el.id==='frame'){state.frame=el.checked;message()}
+  if(el.id==='frame'){state.frame=el.checked;if(el.checked)trackGallery('frame_select',state.work,'Рама');message()}
   if(el.id==='delivery-ekb'||el.id==='delivery-other'){
     setDeliveryMode(el.checked?(el.id==='delivery-ekb'?'ekb':'other'):'');
   }
@@ -413,13 +421,13 @@ document.addEventListener('click',e=>{
   }
   const b=e.target.closest('button,a,[data-zoom]');if(!b)return;
   const d=b.dataset;
-  if('group' in d){state.group=+d.group; render();b.scrollIntoView({block:'nearest',inline:'center'})}
+  if('group' in d){state.group=+d.group;trackGallery('series_view',null,state.group<0?'Все работы':series[state.group].title);render();b.scrollIntoView({block:'nearest',inline:'center'})}
   if('size' in d){collection.classList.toggle('large',d.size==='large');$$('[data-size]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}
   if(d.open)product(d.open,+d.photo||0);
   if('help' in d)help();
   if('catalog' in d){panel.close();$('#catalog').scrollIntoView()}
   if('dismiss' in d)dismiss();
-  if('media' in d){state.media=+d.media;$('.media').innerHTML=mediaHTML(state.work);observeSoldStickers()}
+  if('media' in d){state.media=+d.media;trackGallery('media_view',state.work,state.media?'На одежде':'Оригинал');$('.media').innerHTML=mediaHTML(state.work);observeSoldStickers()}
   if('enlarge' in d)showFull(state.media,false);
   if('archive' in d)showFull(archive.findIndex(a=>a[0]===+d.archive),true);
   if('zoom' in d){
@@ -440,8 +448,9 @@ document.addEventListener('click',e=>{
     state.city=city.value;
     if(state.delivery==='other'&&normalizeCity(state.city)==='екатеринбург')setDeliveryMode('ekb');
     message();
+    trackGallery('telegram_request',state.work);
     navigator.clipboard?.writeText(request()).catch(()=>{});
-  }
+  }else if(b.matches('a')&&b.getAttribute('href')===seller){trackGallery('telegram_contact')}
 });
 
 
