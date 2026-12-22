@@ -7,6 +7,23 @@ const mobile=matchMedia('(max-width:720px)');
 const panel=$('#panel'), full=$('#full'), collection=$('#collection');
 const state={group:-1, frame:false, delivery:false, city:'', work:null, media:0, gallery:false, galleryIndex:0};
 const isDemo=w=>new URLSearchParams(location.search).has('sold-preview')&&!w.sold&&w.id===3930;
+const deliveryCities=[
+  'Екатеринбург', 'Москва', 'Санкт-Петербург', 'Новосибирск', 'Казань', 'Нижний Новгород',
+  'Челябинск', 'Красноярск', 'Самара', 'Уфа', 'Ростов-на-Дону', 'Краснодар',
+  'Омск', 'Воронеж', 'Пермь', 'Волгоград', 'Тюмень', 'Саратов',
+  'Тольятти', 'Ижевск', 'Барнаул', 'Иркутск', 'Хабаровск', 'Ярославль',
+  'Владивосток', 'Махачкала', 'Томск', 'Оренбург', 'Кемерово', 'Новокузнецк',
+  'Рязань', 'Астрахань', 'Пенза', 'Липецк', 'Киров', 'Чебоксары',
+  'Тула', 'Калининград', 'Ставрополь', 'Курск', 'Ульяновск', 'Сочи',
+  'Тверь', 'Магнитогорск', 'Брянск', 'Белгород', 'Сургут', 'Владимир',
+  'Архангельск', 'Чита', 'Калуга', 'Иваново', 'Вологда', 'Смоленск',
+  'Курган', 'Мурманск', 'Петрозаводск', 'Великий Новгород', 'Якутск', 'Сыктывкар',
+  'Псков', 'Нижний Тагил', 'Каменск-Уральский', 'Первоуральск', 'Верхняя Пышма', 'Берёзовский',
+  'Сысерть', 'Ревда', 'Арамиль', 'Полевской', 'Асбест', 'Невьянск',
+  'Серов', 'Краснотурьинск', 'Новоуральск', 'Качканар', 'Снежинск', 'Копейск',
+  'Миасс', 'Златоуст', 'Тобольск', 'Нижневартовск', 'Ханты-Мансийск', 'Новый Уренгой',
+  'Ноябрьск', 'Салехард', 'Минск', 'Алматы', 'Астана'
+];
 function keepShortWords(root){
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()){
@@ -175,7 +192,8 @@ function product(id,media=0){
         <label class="option"><input id="frame" type="checkbox" ${state.frame?'checked':''}> С рамой</label>
         <label class="option"><input id="delivery" type="checkbox" ${state.delivery?'checked':''}> С доставкой</label>
       </div>
-      <input type="text" id="city" class="input" placeholder="Город доставки" autocomplete="address-level2" aria-label="Город доставки" maxlength="80" ${state.delivery?'':'hidden'}>
+      <input type="text" id="city" class="input" list="delivery-cities" placeholder="Город доставки" autocomplete="address-level2" aria-label="Город доставки" maxlength="80" ${state.delivery?'required':'hidden'}>
+      <datalist id="delivery-cities">${deliveryCities.map(city=>`<option value="${city}"></option>`).join('')}</datalist>
       <div class="actionbar"><a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Отправить заявку в Telegram ${icon('external')}</a></div>`}
     </div>
   </div>`);
@@ -234,9 +252,23 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.id==='frame'){state.frame=el.checked;message()}
-  if(el.id==='delivery'){state.delivery=el.checked;$('#city').hidden=!el.checked;message()}
+  if(el.id==='delivery'){
+    state.delivery=el.checked;
+    const city=$('#city');
+    city.hidden=!el.checked;
+    city.required=el.checked;
+    city.setCustomValidity('');
+    if(el.checked)city.focus();
+    message();
+  }
 });
-document.addEventListener('input',e=>{if(e.target.id==='city'){state.city=e.target.value;message()}});
+document.addEventListener('input',e=>{
+  if(e.target.id==='city'){
+    state.city=e.target.value;
+    e.target.setCustomValidity('');
+    message();
+  }
+});
 document.addEventListener('click',e=>{
   if(e.target===panel){
     const r=panel.getBoundingClientRect();
@@ -261,7 +293,18 @@ document.addEventListener('click',e=>{
   if(d.step)step(+d.step);
   if(d.match){full.close();product(d.match)}
   if(d.scroll){const strip=$('#photos');strip.scrollBy({left:+d.scroll*strip.clientWidth*.86,behavior:'smooth'})}
-  if(b.id==='telegram')navigator.clipboard?.writeText(request()).catch(()=>{});
+  if(b.id==='telegram'){
+    const city=$('#city');
+    if(state.delivery&&!city.value.trim()){
+      e.preventDefault();
+      city.setCustomValidity('Укажите город доставки');
+      city.reportValidity();
+      return;
+    }
+    state.city=city.value;
+    message();
+    navigator.clipboard?.writeText(request()).catch(()=>{});
+  }
 });
 
 
