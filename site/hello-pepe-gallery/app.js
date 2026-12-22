@@ -79,7 +79,7 @@ function statusSticker(w){
   const x=68+(w.id%5)*2;
   const y=19+(w.id%7)*2;
   const tilt=-7+(w.id%7)*3;
-  return `<span class="sold-sticker${w.reserved?' reserved-sticker':''}" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">${w.reserved?'Бронь':'Продано'}</span>`;
+  return `<span class="sold-sticker${w.reserved?' reserved-sticker':''}" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">${w.reserved?'Забронировано':'Продано'}</span>`;
 }
 function positionSoldSticker(art){
   const image=art.querySelector(':scope > img');
@@ -115,7 +115,7 @@ function card(w){
   return `<article class="card">
    <button class="open" data-open="${w.id}"><span class="num">№ ${w.number}</span>
    <span class="art${showsStatus(w)?' sold-art'+(w.reserved?' reserved-art':''):''}"><img src="${art(w.id,true)}" alt="" loading="${!mobile.matches&&[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${statusSticker(w)}</span>
-   <span class="caption">${w.title}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':w.reserved?'Бронь':priceOf(w)}</span></span></button>
+   <span class="caption">${w.title}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':w.reserved?'Забронировано':priceOf(w)}</span></span></button>
    ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${w.title}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
   </article>`;
 }
@@ -208,7 +208,7 @@ function product(id,media=0){
         <div><dt>Материал</dt><dd>${w.material||'Уточняется'}</dd></div>
       </dl>
       ${w.sold||w.reserved?`<div class="price-line"><span>Цена</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>`:''}
-      ${w.reserved&&!w.sold?`<div class="actionbar"><button class="primary" type="button" disabled>На брони</button></div>`:''}
+      ${w.reserved&&!w.sold?`<div class="actionbar"><button class="primary" type="button" disabled>Забронировано</button></div>`:''}
       ${demo?`<p class="demo-explanation">Пример оформления статуса. Наличие «Бизона» можно уточнить у Натальи.</p>`:''}
       ${w.sold||w.reserved?'':`<label class="option frame-option"><input id="frame" type="checkbox" ${state.frame?'checked':''}><span>С рамой</span><small class="option-fee">${framePriceOf(w)===null?'По запросу':'+'+rubles(framePriceOf(w))}</small></label>
       <div class="delivery-caption">Доставка</div>

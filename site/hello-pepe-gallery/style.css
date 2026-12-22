@@ -802,7 +802,7 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
   mask:radial-gradient(circle at 50% 0,transparent 0 .36em,#000 calc(.36em + .5px)) top/100% 51% no-repeat,radial-gradient(circle at 50% 100%,transparent 0 .36em,#000 calc(.36em + .5px)) bottom/100% 51% no-repeat;
 }
 .sold-sticker.positioned{visibility:visible}
-.sold-sticker.reserved-sticker{background:#e4ca8b;color:#594019}
+.sold-sticker.reserved-sticker{background:#e4ca8b;color:#594019;font-size:clamp(7px,calc(var(--sold-art-width,200px)*.032),14px)}
 .product .actionbar .primary:disabled{background:#e7e7e2;border-color:#e7e7e2;color:var(--muted);cursor:default}
 .demo-explanation{font-size:var(--type-small);color:var(--muted);margin:8px 0 12px;line-height:1.35}
 
