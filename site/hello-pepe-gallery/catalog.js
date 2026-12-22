@@ -2,7 +2,38 @@
 // Для подтверждённых данных задайте запись в overrides по номеру работы с полями title, year, format, price
 // В поле price указывается стоимость одного листа в рублях без рамы и доставки.
 const seller = 'https://t.me/hello_pepe';
-const overrides = {};
+const overrides = {
+  3925: { title: "Заяц в шляпе", price: 10000, format: "A4", material: "Бумага, гелевая ручка" },
+  3929: { title: "Сова", price: 11000, format: "A4", material: "Бумага, гелевая ручка" },
+  3927: { title: "Осёл", price: 9000, format: "A4", material: "Бумага, гелевая ручка" },
+  3928: { title: "Моряк с трубкой", price: 11000, format: "A4", material: "Бумага, гелевая ручка" },
+  3930: { title: "Бизон", price: 9000, format: "A4", material: "Бумага, гелевая ручка" },
+  3926: { title: "Лис с моноклем", price: 11000, format: "A4", material: "Бумага, гелевая ручка" },
+  3931: { title: "Кабан", price: 10000, format: "A4", material: "Бумага, гелевая ручка" },
+  3933: { title: "Зверь загадочный", price: 9000, format: "A4", material: "Бумага, гелевая ручка" },
+  3941: { title: "Горностай в матроске", price: 7000, format: "A4", material: "Бумага, гелевая ручка" },
+  3942: { title: "Горностай", price: 10000, format: "A4", material: "Бумага, гелевая ручка" },
+  3924: { title: "Против ветра (фотоборода)", price: 9000, format: "A4", material: "Бумага, гелевая ручка" },
+  3922: { title: "Велоборода", price: 9000, format: "A4", material: "Бумага, гелевая ручка" },
+  3923: { title: "Пиратская борода", price: 9000, format: "A4", material: "Бумага, гелевая ручка" },
+  3919: { title: "Зомби-борода", price: 10000, format: "A4", material: "Бумага, гелевая ручка" },
+  3920: { title: "Креслоборода", price: 8000, format: "A4", material: "Бумага, гелевая ручка" },
+  3921: { title: "Шальная борода", price: 8000, format: "A4", material: "Бумага, гелевая ручка" },
+  3939: { title: "Уютная борода", price: 7000, format: "A4", material: "Бумага, гелевая ручка" },
+  3940: { title: "Босая борода", price: 8000, format: "A4", material: "Бумага, гелевая ручка" },
+  3917: { title: "Завитки", price: 6000, format: "A4", material: "Бумага, гелевая ручка" },
+  3935: { title: "Птица в ветвях", price: 7000, format: "A4", material: "Бумага, гелевая ручка" },
+  3932: { title: "Рогатый", price: 7000, format: "A4", material: "Бумага, гелевая ручка" },
+  3934: { title: "Самоцветы", price: 6000, format: "A4", material: "Бумага, гелевая ручка" },
+  3918: { title: "Заросли", price: 7000, format: "A4", material: "Бумага, гелевая ручка" },
+  3936: { title: "Рога и борода", price: 6000, format: "A4", material: "Бумага, гелевая ручка" },
+  3937: { title: "Пёстрая борода", price: 6000, format: "A4", material: "Бумага, гелевая ручка" },
+  3938: { title: "Потепление", price: 6000, format: "A4", material: "Бумага, гелевая ручка" },
+  3944: { title: "Китик курит", price: 15000, format: "A3", material: "Бумага, гелевая ручка" },
+  3945: { title: "Казашка на ослике", price: 15000, format: "A3", material: "Бумага, гелевая ручка" },
+  3946: { title: "Бородатая леди и ребята", price: 15000, format: "A3", material: "Бумага, гелевая ручка" },
+  3943: { title: "Медведь с якорем", price: 15000, format: "A3", material: "Бумага, гелевая ручка" }
+};
 const series = [
   { title: 'Северные звери', note: 'Звери с перьями, листьями и узорами примеряют шляпы, монокли и матроски',
     works: [
@@ -51,5 +82,5 @@ const archive = [
   [20,'Заяц на чёрной футболке'],[19,'Сова и маска'],[12,'Осёл под кожаной курткой'],[13,'Футболка на мосту'],[14,'Белая футболка с моряком'],[15,'Ночная съёмка у воды'],[11,'Красный свитшот с бизоном у льва'],[17,'Кабан на ночной съёмке'],
   [16,'Нарциссы на траве'],[18,'Белые цветы и маска'],[3,'Портрет с веткой'],[4,'Красная шапка и футболка с зомби'],[5,'Бородач на белой футболке'],[2,'Два принта, пират справа'],[8,'Медведь на сером свитшоте'],[6,'Серый свитшот с казашкой на ослике'],[10,'Казашка на ослике на чёрной футболке'],[21,'Китик курит на спине'],[9,'Свитшот на вешалке'],[7,'Логотип на спине'],[1,'Упаковка Hello Pepe']
 ];
-const works = series.flatMap(({works},group)=>works.map(([id,title,description,...photos])=>({id,title,description,group,photos,year:2010+(id%5),format:id%3===0?'A3':'A4',price:15000,material:'Бумага',...overrides[id]}))).map((work,index)=>({ ...work, number:index+1 }));
+const works = series.flatMap(({works},group)=>works.map(([id,title,description,...photos])=>({id,title,description,group,photos,year:null,format:null,price:null,material:null,...overrides[id]}))).map((work,index)=>({ ...work, number:index+1 }));
 
