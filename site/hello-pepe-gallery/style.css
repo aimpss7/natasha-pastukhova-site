@@ -778,6 +778,7 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
 .price-separator{opacity:.55}
 /* Retail ticket with notched long edges. Sold artwork is subdued separately. */
 .sold-art>img{opacity:.52}
+.sold-art.reserved-art>img{opacity:1}
 .sold-sticker{
   position:absolute;
   z-index:2;
@@ -801,6 +802,8 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
   mask:radial-gradient(circle at 50% 0,transparent 0 .36em,#000 calc(.36em + .5px)) top/100% 51% no-repeat,radial-gradient(circle at 50% 100%,transparent 0 .36em,#000 calc(.36em + .5px)) bottom/100% 51% no-repeat;
 }
 .sold-sticker.positioned{visibility:visible}
+.sold-sticker.reserved-sticker{background:#e4ca8b;color:#594019}
+.product .actionbar .primary:disabled{background:#e7e7e2;border-color:#e7e7e2;color:var(--muted);cursor:default}
 .demo-explanation{font-size:var(--type-small);color:var(--muted);margin:8px 0 12px;line-height:1.35}
 
 .product .actionbar .primary{min-height:50px;padding:12px 16px;font-size:var(--type-body)}

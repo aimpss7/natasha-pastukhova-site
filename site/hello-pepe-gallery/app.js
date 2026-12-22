@@ -6,7 +6,7 @@ const find=id=>works.find(w=>w.id===Number(id));
 const mobile=matchMedia('(max-width:720px)');
 const panel=$('#panel'), full=$('#full'), collection=$('#collection');
 const state={group:-1, frame:false, delivery:'', city:'', work:null, media:0, gallery:false, galleryIndex:0};
-const isDemo=w=>new URLSearchParams(location.search).has('sold-preview')&&!w.sold&&w.id===3930;
+const isDemo=w=>new URLSearchParams(location.search).has('sold-preview')&&!w.sold&&!w.reserved&&w.id===3930;
 const deliveryCities=[
   'Екатеринбург', 'Москва', 'Санкт-Петербург', 'Новосибирск', 'Казань', 'Нижний Новгород',
   'Челябинск', 'Красноярск', 'Самара', 'Уфа', 'Ростов-на-Дону', 'Краснодар',
@@ -73,13 +73,13 @@ function deliveryFeeText(cost){
   if(!cost)return 'По запросу';
   return cost[1]===0?'Бесплатно':priceRange(...cost);
 }
-function showsSold(w){return Boolean(w.sold)||isDemo(w)}
-function soldSticker(w){
-  if(!showsSold(w))return '';
+function showsStatus(w){return Boolean(w.sold||w.reserved)||isDemo(w)}
+function statusSticker(w){
+  if(!showsStatus(w))return '';
   const x=68+(w.id%5)*2;
   const y=19+(w.id%7)*2;
   const tilt=-7+(w.id%7)*3;
-  return `<span class="sold-sticker" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">Продано</span>`;
+  return `<span class="sold-sticker${w.reserved?' reserved-sticker':''}" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">${w.reserved?'Бронь':'Продано'}</span>`;
 }
 function positionSoldSticker(art){
   const image=art.querySelector(':scope > img');
@@ -114,8 +114,8 @@ function observeSoldStickers(){
 function card(w){
   return `<article class="card">
    <button class="open" data-open="${w.id}"><span class="num">№ ${w.number}</span>
-   <span class="art${showsSold(w)?' sold-art':''}"><img src="${art(w.id,true)}" alt="" loading="${!mobile.matches&&[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${soldSticker(w)}</span>
-   <span class="caption">${w.title}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':priceOf(w)}</span></span></button>
+   <span class="art${showsStatus(w)?' sold-art'+(w.reserved?' reserved-art':''):''}"><img src="${art(w.id,true)}" alt="" loading="${!mobile.matches&&[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${statusSticker(w)}</span>
+   <span class="caption">${w.title}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':w.reserved?'Бронь':priceOf(w)}</span></span></button>
    ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${w.title}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
   </article>`;
 }
@@ -184,7 +184,7 @@ function list(){
 function images(w){return [w.id,...w.photos.map(p=>'p'+p)]}
 function mediaHTML(w){
   const items=images(w);
-  return `<button class="enlarge${state.media===0&&showsSold(w)?' sold-art':''}" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${w.title}${state.media?' на одежде':''}">${state.media===0?soldSticker(w):''}${icon('zoom')}</button>
+  return `<button class="enlarge${state.media===0&&showsStatus(w)?' sold-art'+(w.reserved?' reserved-art':''):''}" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${w.title}${state.media?' на одежде':''}">${state.media===0?statusSticker(w):''}${icon('zoom')}</button>
   ${items.length>1?`<div class="media-choices">${items.map((id,i)=>`<button data-media="${i}" aria-pressed="${state.media===i}"><img src="${art(id,true)}" alt="${i?'Фото на одежде '+i:'Оригинал'}"></button>`).join('')}</div>`:''}`;
 }
 function trackGallery(type,w=null,detail=''){
@@ -207,9 +207,10 @@ function product(id,media=0){
         <div><dt>Формат</dt><dd>${w.format||'Уточняется'}</dd></div>
         <div><dt>Материал</dt><dd>${w.material||'Уточняется'}</dd></div>
       </dl>
-      ${w.sold?`<div class="price-line"><span>Цена</span><strong>Продано</strong></div>`:''}
+      ${w.sold||w.reserved?`<div class="price-line"><span>Цена</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>`:''}
+      ${w.reserved&&!w.sold?`<div class="actionbar"><button class="primary" type="button" disabled>На брони</button></div>`:''}
       ${demo?`<p class="demo-explanation">Пример оформления статуса. Наличие «Бизона» можно уточнить у Натальи.</p>`:''}
-      ${w.sold?'':`<label class="option frame-option"><input id="frame" type="checkbox" ${state.frame?'checked':''}><span>С рамой</span><small class="option-fee">${framePriceOf(w)===null?'По запросу':'+'+rubles(framePriceOf(w))}</small></label>
+      ${w.sold||w.reserved?'':`<label class="option frame-option"><input id="frame" type="checkbox" ${state.frame?'checked':''}><span>С рамой</span><small class="option-fee">${framePriceOf(w)===null?'По запросу':'+'+rubles(framePriceOf(w))}</small></label>
       <div class="delivery-caption">Доставка</div>
       <div class="options delivery-options" role="group" aria-label="Доставка">
         <label class="option"><input id="delivery-ekb" type="checkbox" ${state.delivery==='ekb'?'checked':''}><span class="option-text"><span>Екатеринбург</span><small class="option-fee">Бесплатно</small></span></label>
@@ -223,7 +224,7 @@ function product(id,media=0){
       <div class="actionbar"><a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Отправить заявку в Telegram ${icon('external')}</a></div>`}
     </div>
   </div>`);
-  if(!w.sold){$('#city').value=state.city;message()}
+  if(!w.sold&&!w.reserved){$('#city').value=state.city;message()}
 }
 function help(){
   trackGallery('help_open');

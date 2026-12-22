@@ -30,7 +30,7 @@ const overrides = {
   3937: { title: "Пёстрая борода", price: 6000, format: "A4", year: 2011, material: "Бумага, гелевая ручка" },
   3938: { title: "Потепление", price: 6000, format: "A4", year: 2011, material: "Бумага, гелевая ручка" },
   3944: { title: "Китик курит", price: 15000, format: "A3", year: 2013, material: "Бумага, гелевая ручка" },
-  3945: { title: "Казашка на ослике", price: 15000, format: "A3", year: 2013, material: "Бумага, гелевая ручка" },
+  3945: { title: "Казашка на ослике", price: 15000, format: "A3", year: 2013, reserved: true, material: "Бумага, гелевая ручка" },
   3946: { title: "Бородатая леди и ребята", price: 15000, format: "A3", year: 2013, material: "Бумага, гелевая ручка" },
   3943: { title: "Медведь с якорем", price: 15000, format: "A3", year: 2013, material: "Бумага, гелевая ручка" }
 };
