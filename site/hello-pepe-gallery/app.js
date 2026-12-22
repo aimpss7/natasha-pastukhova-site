@@ -184,9 +184,8 @@ function product(id,media=0){
 function help(){
   state.work=null;
   show(topbar('Как купить')+`<div class="inset help">
-   <p>В каталоге продаются оригиналы на бумаге. Футболки и свитшоты на снимках — из архива марки</p>
-   <p>Откройте рисунок, отметьте раму и доставку и нажмите «Отправить заявку в Telegram». В чате Натальи появится готовая заявка</p>
-   <p>Наталья подтвердит наличие, год, формат листа и условия передачи</p>
+   <p>В продаже оригиналы рисунков на бумаге. На фото одежда из архива марки.</p>
+   <p>Выберите рисунок, отметьте раму и доставку и отправьте заявку в Telegram.</p>
    <button class="primary" data-catalog>К работам ${icon('arrow')}</button>
    <a class="secondary" href="${seller}" target="_blank" rel="noopener noreferrer">Написать в Telegram ${icon('external')}</a>
   </div>`,true);
