@@ -11,7 +11,7 @@ const overrides = {
   3926: { title: "Лис с моноклем", price: 11000, format: "A4", year: 2012, material: "Бумага, гелевая ручка" },
   3931: { title: "Кабан", price: 10000, format: "A4", year: 2012, material: "Бумага, гелевая ручка" },
   3933: { title: "Зверь загадочный", price: 9000, format: "A4", year: 2012, material: "Бумага, гелевая ручка" },
-  3941: { title: "Горностай в матроске", price: 7000, format: "A4", year: 2012, material: "Бумага, гелевая ручка" },
+  3941: { title: "Горностай в матроске", price: 7000, format: "A4", year: 2012, material: "Бумага, гелевая ручка", reserved: true },
   3942: { title: "Горностай", price: 10000, format: "A4", year: 2012, material: "Бумага, гелевая ручка", reserved: true },
   3924: { title: "Против ветра (фотоборода)", price: 9000, format: "A4", year: 2011, material: "Бумага, гелевая ручка" },
   3922: { title: "Велоборода", price: 9000, format: "A4", year: 2011, material: "Бумага, гелевая ручка" },
