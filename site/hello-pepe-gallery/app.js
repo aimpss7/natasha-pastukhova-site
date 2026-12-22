@@ -5,7 +5,7 @@ const art=(id,small=false)=>'assets/'+id+(small?(mobile.matches?'-m':'-s'):'')+'
 const find=id=>works.find(w=>w.id===Number(id));
 const mobile=matchMedia('(max-width:720px)');
 const panel=$('#panel'), full=$('#full'), collection=$('#collection');
-const state={group:-1, frame:false, delivery:false, city:'', work:null, media:0, gallery:false, galleryIndex:0};
+const state={group:-1, frame:false, delivery:'', city:'', work:null, media:0, gallery:false, galleryIndex:0};
 const isDemo=w=>new URLSearchParams(location.search).has('sold-preview')&&!w.sold&&w.id===3930;
 const deliveryCities=[
   'Екатеринбург', 'Москва', 'Санкт-Петербург', 'Новосибирск', 'Казань', 'Нижний Новгород',
@@ -71,7 +71,7 @@ function deliveryPriceOf(city){
 }
 function deliveryFeeText(cost){
   if(!cost)return 'По запросу';
-  return cost[1]===0?'Бесплатно':priceRange(...cost)+' по России';
+  return cost[1]===0?'Бесплатно':priceRange(...cost);
 }
 function showsSold(w){return Boolean(w.sold)||isDemo(w)}
 function soldSticker(w){
@@ -205,12 +205,14 @@ function product(id,media=0){
       </dl>
       <div class="price-line"><span>Цена</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>
       ${demo?`<p class="demo-explanation">Пример оформления статуса. Наличие «Бизона» можно уточнить у Натальи.</p>`:''}
-      ${w.sold?'':`<div class="options">
-        <label class="option"><input id="frame" type="checkbox" ${state.frame?'checked':''}><span class="option-text"><span>С рамой</span><small class="option-fee">${framePriceOf(w)===null?'По запросу':'+'+rubles(framePriceOf(w))}</small></span></label>
-        <label class="option"><input id="delivery" type="checkbox" ${state.delivery?'checked':''}><span class="option-text"><span>С доставкой</span><small class="option-fee" id="delivery-fee">500–1 000 ₽ по России</small><small class="option-note" id="delivery-free-note">По ЕКБ бесплатно</small></span></label>
+      ${w.sold?'':`<label class="option frame-option"><input id="frame" type="checkbox" ${state.frame?'checked':''}><span>С рамой</span><small class="option-fee">${framePriceOf(w)===null?'По запросу':'+'+rubles(framePriceOf(w))}</small></label>
+      <div class="delivery-caption">Доставка</div>
+      <div class="options delivery-options" role="group" aria-label="Доставка">
+        <label class="option"><input id="delivery-ekb" type="checkbox" ${state.delivery==='ekb'?'checked':''}><span class="option-text"><span>По ЕКБ</span><small class="option-fee">Бесплатно</small></span></label>
+        <label class="option"><input id="delivery-other" type="checkbox" ${state.delivery==='other'?'checked':''}><span class="option-text"><span>Другой город</span><small class="option-fee" id="delivery-fee">500–1 000 ₽</small></span></label>
       </div>
-      <div class="city-picker" ${state.delivery?'':'hidden'}>
-        <input type="text" id="city" class="input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="delivery-cities" placeholder="Город доставки" autocomplete="off" aria-label="Город доставки" maxlength="80" ${state.delivery?'required':''}>
+      <div class="city-picker" ${state.delivery==='other'?'':'hidden'}>
+        <input type="text" id="city" class="input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="delivery-cities" placeholder="Город доставки" autocomplete="off" aria-label="Город доставки" maxlength="80" ${state.delivery==='other'?'required':''}>
         <div id="delivery-cities" class="city-suggestions" role="listbox" aria-label="Подходящие города" hidden></div>
       </div>
       <div class="order-total" id="order-total" aria-live="polite" hidden><span id="order-total-label">Итого</span><span id="order-total-price"></span></div>
@@ -236,14 +238,14 @@ function request(){
     state.delivery?deliveryRequestLine():'Доставка не нужна.'].join('\n');
 }
 function deliveryRequestLine(){
-  const city=state.city.trim();
+  const city=state.delivery==='ekb'?'Екатеринбург':state.city.trim();
   const cost=deliveryPriceOf(city);
   return 'Нужна доставка'+(city?' ('+city+')':'')+', '+(!cost?'стоимость уточняется':cost[1]===0?'бесплатно':priceRange(...cost))+'.';
 }
 function updateOrderPrice(w){
-  const selectedQuote=deliveryPriceOf(state.delivery?state.city:'');
-  $('#delivery-fee').textContent=deliveryFeeText(selectedQuote);
-  $('#delivery-free-note').hidden=!selectedQuote||selectedQuote[1]===0;
+  const selectedQuote=deliveryPriceOf(state.delivery==='ekb'?'Екатеринбург':state.city);
+  const otherQuote=deliveryPriceOf(state.delivery==='other'?state.city:'');
+  $('#delivery-fee').textContent=deliveryFeeText(otherQuote);
   const total=$('#order-total');
   total.hidden=!(state.frame||state.delivery);
   if(total.hidden)return;
@@ -279,7 +281,7 @@ function updateCitySuggestions(){
   const city=$('#city'),box=$('#delivery-cities');
   if(!city||!box)return;
   const query=normalizeCity(city.value);
-  if(!query||!state.delivery){hideCitySuggestions();return;}
+  if(!query||state.delivery!=='other'){hideCitySuggestions();return;}
   const matches=deliveryCities.filter(name=>normalizeCity(name).includes(query));
   const leading=matches.filter(name=>normalizeCity(name).startsWith(query));
   const remaining=matches.filter(name=>!normalizeCity(name).startsWith(query));
@@ -296,8 +298,13 @@ function chooseCity(name){
   city.setCustomValidity('');
   state.city=name;
   hideCitySuggestions();
-  city.focus({preventScroll:true});
-  message();
+  if(normalizeCity(name)==='екатеринбург'){
+    setDeliveryMode('ekb');
+    $('#delivery-ekb').focus({preventScroll:true});
+  }else{
+    city.focus({preventScroll:true});
+    message();
+  }
 }
 function handleCityKey(event){
   const city=event.target,box=$('#delivery-cities');
@@ -364,18 +371,23 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea')||!(full.open||panel.open))return;
  if(['ArrowRight','ArrowLeft'].includes(e.key))step(e.key==='ArrowRight'?1:-1);
 });
+function setDeliveryMode(mode){
+  state.delivery=mode;
+  $('#delivery-ekb').checked=mode==='ekb';
+  $('#delivery-other').checked=mode==='other';
+  const city=$('#city');
+  city.closest('.city-picker').hidden=mode!=='other';
+  city.required=mode==='other';
+  city.setCustomValidity('');
+  hideCitySuggestions();
+  if(mode==='other')city.focus();
+  message();
+}
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.id==='frame'){state.frame=el.checked;message()}
-  if(el.id==='delivery'){
-    state.delivery=el.checked;
-    const city=$('#city');
-    city.closest('.city-picker').hidden=!el.checked;
-    city.required=el.checked;
-    city.setCustomValidity('');
-    hideCitySuggestions();
-    if(el.checked)city.focus();
-    message();
+  if(el.id==='delivery-ekb'||el.id==='delivery-other'){
+    setDeliveryMode(el.checked?(el.id==='delivery-ekb'?'ekb':'other'):'');
   }
 });
 document.addEventListener('input',e=>{
@@ -418,13 +430,14 @@ document.addEventListener('click',e=>{
   if(d.scroll){const strip=$('#photos');strip.scrollBy({left:+d.scroll*strip.clientWidth*.86,behavior:'smooth'})}
   if(b.id==='telegram'){
     const city=$('#city');
-    if(state.delivery&&!city.value.trim()){
+    if(state.delivery==='other'&&!city.value.trim()){
       e.preventDefault();
       city.setCustomValidity('Укажите город доставки');
       city.reportValidity();
       return;
     }
     state.city=city.value;
+    if(state.delivery==='other'&&normalizeCity(state.city)==='екатеринбург')setDeliveryMode('ekb');
     message();
     navigator.clipboard?.writeText(request()).catch(()=>{});
   }
