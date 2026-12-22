@@ -42,10 +42,40 @@ function priceOf(w){return w.price?new Intl.NumberFormat('ru-RU').format(w.price
 function showsSold(w){return Boolean(w.sold)||isDemo(w)}
 function soldSticker(w){
   if(!showsSold(w))return '';
-  const x=61+(w.id%5)*2;
-  const y=25+(w.id%7)*2;
+  const x=68+(w.id%5)*2;
+  const y=19+(w.id%7)*2;
   const tilt=-7+(w.id%7)*3;
   return `<span class="sold-sticker" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">Продано</span>`;
+}
+function positionSoldSticker(art){
+  const image=art.querySelector(':scope > img');
+  const sticker=art.querySelector(':scope > .sold-sticker');
+  if(!image||!sticker||!image.offsetWidth||!image.offsetHeight)return;
+  const width=image.offsetWidth,height=image.offsetHeight;
+  sticker.style.setProperty('--sold-art-width',width+'px');
+  const x=parseFloat(sticker.style.getPropertyValue('--sold-x'))/100;
+  const y=parseFloat(sticker.style.getPropertyValue('--sold-y'))/100;
+  const marginX=Math.min(width/2,sticker.offsetWidth/2+4);
+  const marginY=Math.min(height/2,sticker.offsetHeight/2+4);
+  sticker.style.left=(image.offsetLeft+Math.max(marginX,Math.min(width-marginX,width*x)))+'px';
+  sticker.style.top=(image.offsetTop+Math.max(marginY,Math.min(height-marginY,height*y)))+'px';
+  sticker.classList.add('positioned');
+}
+const soldStickerObserver=new ResizeObserver(entries=>{
+  for(const {target} of entries){
+    const art=target.closest('.sold-art');
+    if(art)positionSoldSticker(art);
+  }
+});
+function observeSoldStickers(){
+  soldStickerObserver.disconnect();
+  $$('.sold-art').forEach(art=>{
+    const image=art.querySelector(':scope > img');
+    if(!image)return;
+    positionSoldSticker(art);
+    soldStickerObserver.observe(art);
+    soldStickerObserver.observe(image);
+  });
 }
 function card(w){
   return `<article class="card">
@@ -65,6 +95,7 @@ function render(){
     <div class="grid">${works.filter(w=>w.group===i).map(card).join('')}</div></section>`;
   }).join('');
   keepShortWords(collection); opticalKerning(collection);
+  observeSoldStickers();
 
 }
 const photoRatios={1:[524,640],2:[640,427],3:[640,427],4:[640,427],5:[640,414],21:[514,640]};
@@ -109,6 +140,7 @@ function show(content,sheet=false){
   panel.innerHTML=content;
   keepShortWords(panel); opticalKerning(panel);
   if(!panel.open)panel.showModal();
+  observeSoldStickers();
   panel.scrollTop=0;
   panel.querySelector('[data-dismiss]').focus({preventScroll:true});
 }
@@ -227,7 +259,7 @@ document.addEventListener('click',e=>{
   if('help' in d)help();
   if('catalog' in d){panel.close();$('#catalog').scrollIntoView()}
   if('dismiss' in d)dismiss();
-  if('media' in d){state.media=+d.media;$('.media').innerHTML=mediaHTML(state.work)}
+  if('media' in d){state.media=+d.media;$('.media').innerHTML=mediaHTML(state.work);observeSoldStickers()}
   if('enlarge' in d)showFull(state.media,false);
   if('archive' in d)showFull(archive.findIndex(a=>a[0]===+d.archive),true);
   if('zoom' in d){
