@@ -39,8 +39,9 @@ function opticalKerning(root){
   });
 }
 function priceOf(w){return w.price?new Intl.NumberFormat('ru-RU').format(w.price)+' ₽':'По запросу'}
+function showsSold(w){return Boolean(w.sold)||isDemo(w)}
 function soldSticker(w){
-  if(!w.sold&&!isDemo(w))return '';
+  if(!showsSold(w))return '';
   const x=61+(w.id%5)*2;
   const y=25+(w.id%7)*2;
   const tilt=-7+(w.id%7)*3;
@@ -49,7 +50,7 @@ function soldSticker(w){
 function card(w){
   return `<article class="card">
    <button class="open" data-open="${w.id}"><span class="num">№ ${w.number}</span>
-   <span class="art"><img src="${art(w.id,true)}" alt="" loading="${!mobile.matches&&[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${soldSticker(w)}</span>
+   <span class="art${showsSold(w)?' sold-art':''}"><img src="${art(w.id,true)}" alt="" loading="${!mobile.matches&&[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${soldSticker(w)}</span>
    <span class="caption">${w.title}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':priceOf(w)}</span></span></button>
    ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${w.title}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
   </article>`;
@@ -117,7 +118,7 @@ function list(){
 function images(w){return [w.id,...w.photos.map(p=>'p'+p)]}
 function mediaHTML(w){
   const items=images(w);
-  return `<button class="enlarge" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${w.title}${state.media?' на одежде':''}">${state.media===0?soldSticker(w):''}${icon('zoom')}</button>
+  return `<button class="enlarge${state.media===0&&showsSold(w)?' sold-art':''}" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${w.title}${state.media?' на одежде':''}">${state.media===0?soldSticker(w):''}${icon('zoom')}</button>
   ${items.length>1?`<div class="media-choices">${items.map((id,i)=>`<button data-media="${i}" aria-pressed="${state.media===i}"><img src="${art(id,true)}" alt="${i?'Фото на одежде '+i:'Оригинал'}"></button>`).join('')}</div>`:''}`;
 }
 function product(id,media=0){
