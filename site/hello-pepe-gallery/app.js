@@ -1,12 +1,12 @@
 'use strict';
 const $ = s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg aria-hidden="true" class="${cls}"><use href="#${name}"/></svg>`;
-const art=(id,small=false)=>'assets/'+id+(small?'-s':'')+'.webp';
+const art=(id,small=false)=>'assets/'+id+(small?(mobile.matches?'-m':'-s'):'')+'.webp';
 const find=id=>works.find(w=>w.id===Number(id));
 const mobile=matchMedia('(max-width:720px)');
 const panel=$('#panel'), full=$('#full'), collection=$('#collection');
 const state={group:-1, frame:false, delivery:false, city:'', work:null, media:0, gallery:false, galleryIndex:0};
-const isDemo=w=>!w.sold&&w.id===3930;
+const isDemo=w=>new URLSearchParams(location.search).has('sold-preview')&&!w.sold&&w.id===3930;
 function keepShortWords(root){
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()){
@@ -41,12 +41,15 @@ function opticalKerning(root){
 function priceOf(w){return w.price?new Intl.NumberFormat('ru-RU').format(w.price)+' ₽':'По запросу'}
 function soldSticker(w){
   if(!w.sold&&!isDemo(w))return '';
-  return `<span class="sold-sticker">Продано${isDemo(w)?'<small>Пример</small>':''}</span>`;
+  const x=61+(w.id%5)*2;
+  const y=25+(w.id%7)*2;
+  const tilt=-7+(w.id%7)*3;
+  return `<span class="sold-sticker" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">Продано</span>`;
 }
 function card(w){
   return `<article class="card">
    <button class="open" data-open="${w.id}"><span class="num">№ ${w.number}</span>
-   <span class="art"><img src="${art(w.id,true)}" alt="" loading="${[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${soldSticker(w)}</span>
+   <span class="art"><img src="${art(w.id,true)}" alt="" loading="${!mobile.matches&&[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${soldSticker(w)}</span>
    <span class="caption">${w.title}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':priceOf(w)}</span></span></button>
    ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${w.title}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
   </article>`;
@@ -140,9 +143,7 @@ function product(id,media=0){
         <label class="option"><input id="delivery" type="checkbox" ${state.delivery?'checked':''}> С доставкой</label>
       </div>
       <input type="text" id="city" class="input" placeholder="Город доставки" autocomplete="address-level2" aria-label="Город доставки" maxlength="80" ${state.delivery?'':'hidden'}>
-      <div class="actionbar"><a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Запросить в Telegram ${icon('external')}</a></div>
-      <button id="copy" type="button" class="copy-request" aria-live="polite"></button>
-      <textarea id="message" aria-label="Текст заявки" readonly hidden></textarea>`}
+      <div class="actionbar"><a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Отправить заявку в Telegram ${icon('external')}</a></div>`}
     </div>
   </div>`);
   if(!w.sold){$('#city').value=state.city;message()}
@@ -151,33 +152,29 @@ function help(){
   state.work=null;
   show(topbar('Как купить')+`<div class="inset help">
    <p>В каталоге продаются оригиналы на бумаге. Футболки и свитшоты на снимках — из архива марки</p>
-   <p>Откройте рисунок и отметьте, нужны ли вам рама и доставка. Нажмите «Запросить в Telegram» и отправьте Наталье сообщение с номером работы</p>
-   <p>Если в чате не появится черновик, вернитесь к рисунку и нажмите «Скопировать заявку»</p>
+   <p>Откройте рисунок, отметьте раму и доставку и нажмите «Отправить заявку в Telegram». В чате Натальи появится готовое сообщение со ссылкой на рисунок</p>
    <p>Наталья подтвердит наличие, год, формат листа и условия передачи</p>
    <button class="primary" data-catalog>К работам ${icon('arrow')}</button>
    <a class="secondary" href="${seller}" target="_blank" rel="noopener noreferrer">Написать Наталье ${icon('external')}</a>
   </div>`,true);
 }
+function workURL(w){
+  const url=new URL(location.pathname,location.origin);
+  url.searchParams.set('work',w.id);
+  return url.href;
+}
 function request(){
   const w=state.work;
-  return [`Наталья, здравствуйте! Хочу купить оригинал № ${w.number} «${w.title}» из коллекции Hello Pepe ${state.frame?'с рамой':'без рамы'}.`,
+  return [`Наталья, здравствуйте! Хочу купить оригинал № ${w.number} «${w.title}» из коллекции Hello Pepe.`,
+    `Формат: ${w.format||'уточняется'}. Цена: ${priceOf(w)}.`,
+    state.frame?'С рамой.':'Без рамы.',
     state.delivery?'Нужна доставка'+(state.city.trim()?' ('+state.city.trim()+')':'')+'.':'Доставка не нужна.',
-    'Подскажите, пожалуйста, работа ещё в продаже? Можно уточнить формат и условия покупки?'].join('\n');
+    workURL(w),
+    'Подскажите, пожалуйста, работа ещё в продаже?'].join('\n');
 }
 function message(){
-  if(!$('#message'))return;
-  $('#message').value=request();
-  $('#telegram').href=seller+'?text='+encodeURIComponent(request());
-  $('#copy').innerHTML=icon('copy-icon')+' Скопировать заявку';
-}
-async function copy(){
-  const el=$('#message');let copied=false;
-  try{await navigator.clipboard.writeText(el.value);copied=true}catch{
-    el.hidden=false;el.focus();el.select();el.setSelectionRange(0,el.value.length);
-    try{copied=document.execCommand('copy')}catch{}
-    el.hidden=copied;
-  }
-  if($('#copy'))$('#copy').textContent=copied?'Заявка скопирована':'Выделите текст и скопируйте его';
+  const telegram=$('#telegram');
+  if(telegram)telegram.href=seller+'?text='+encodeURIComponent(request());
 }
 function showFull(index,archiveMode){
   state.gallery=archiveMode;
@@ -239,7 +236,7 @@ document.addEventListener('click',e=>{
   if(d.step)step(+d.step);
   if(d.match){full.close();product(d.match)}
   if(d.scroll){const strip=$('#photos');strip.scrollBy({left:+d.scroll*strip.clientWidth*.86,behavior:'smooth'})}
-  if(b.id==='copy')copy();
+  if(b.id==='telegram')navigator.clipboard?.writeText(request()).catch(()=>{});
 });
 
 
@@ -274,6 +271,9 @@ function buildCollage(){
     const button=document.createElement('button');
     button.className=`collage-${piece.kind} c${i+1}`;
     const image=document.createElement('img');
+    image.loading=i<3?'eager':'lazy';
+    image.fetchPriority=i<3?'high':'low';
+    image.decoding='async';
     image.src=art(piece.kind==='photo'?'p'+piece.id:piece.id,true);
     image.alt=piece.kind==='photo'?`Архивная фотография: ${piece.title}`:piece.title;
     button.setAttribute('aria-label',image.alt);
@@ -366,3 +366,6 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
 
 
 
+
+const linkedWork=new URLSearchParams(location.search).get('work');
+if(linkedWork&&find(linkedWork))product(linkedWork);
