@@ -76,9 +76,9 @@ function deliveryFeeText(cost){
 function showsStatus(w){return Boolean(w.sold||w.reserved)||isDemo(w)}
 function statusSticker(w){
   if(!showsStatus(w))return '';
-  const x=w.reserved?89+(w.id%5):78+(w.id%5)*2;
-  const y=w.reserved?8+(w.id%5):11+(w.id%7);
-  const tilt=w.reserved?23+(w.id%7):-7+(w.id%7)*3;
+  // Small, repeatable variations keep each ticket near the upper-right corner.
+  const reservedPlacements=[[68,12,16],[92,10,23],[86,16,-11],[77,15,-9],[89,8,27],[88,12,8],[91,17,31]];
+  const [x,y,tilt]=w.reserved?reservedPlacements[w.id%reservedPlacements.length]:[78+(w.id%5)*2,11+(w.id%7),-7+(w.id%7)*3];
   return `<span class="sold-sticker${w.reserved?' reserved-sticker':''}" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">${w.reserved?'Забронировано':'Продано'}</span>`;
 }
 function positionSoldSticker(art){
@@ -121,7 +121,7 @@ function card(w){
   return `<article class="card">
    <button class="open" data-open="${w.id}"><span class="num">№ ${w.number}</span>
    <span class="art${showsStatus(w)?' sold-art'+(w.reserved?' reserved-art':''):''}"><img src="${art(w.id,true)}" alt="" loading="${!mobile.matches&&[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${statusSticker(w)}</span>
-   <span class="caption">${w.title}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':w.reserved?'Забронировано':priceOf(w)}</span></span></button>
+   <span class="caption">${w.title}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':priceOf(w)}</span></span></button>
    ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${w.title}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
   </article>`;
 }
