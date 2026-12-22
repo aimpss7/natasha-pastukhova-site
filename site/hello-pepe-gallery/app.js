@@ -77,7 +77,7 @@ function showsStatus(w){return Boolean(w.sold||w.reserved)||isDemo(w)}
 function statusSticker(w){
   if(!showsStatus(w))return '';
   const x=78+(w.id%5)*2;
-  const y=19+(w.id%7)*2;
+  const y=11+(w.id%7);
   const tilt=-7+(w.id%7)*3;
   return `<span class="sold-sticker${w.reserved?' reserved-sticker':''}" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">${w.reserved?'Забронировано':'Продано'}</span>`;
 }
