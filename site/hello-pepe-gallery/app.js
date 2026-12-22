@@ -65,7 +65,7 @@ function priceOf(w){return w.price?rubles(w.price):'По запросу'}
 function framePriceOf(w){return framePrices[w.format]??null}
 function deliveryPriceOf(city){
   const normalized=normalizeCity(city);
-  if(normalized==='екатеринбург')return [0,0];
+  if(normalized==='екатеринбург'||normalized==='москва')return [0,0];
   if(internationalCities.has(normalized))return null;
   return russianDelivery;
 }
