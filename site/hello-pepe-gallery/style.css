@@ -298,7 +298,16 @@ textarea{resize:vertical;min-height:145px;margin:8px 0}
 .price-line{margin-bottom:6px}
 .copy-request{display:flex;align-items:center;gap:7px;justify-content:center;min-height:44px;width:100%;color:#55554f;font-size:14px;margin-top:5px}
 .copy-request svg{height:16px;width:16px}
-#city{margin:0 0 10px}
+.city-picker{margin:0 0 10px;width:100%}
+.city-picker[hidden],.city-suggestions[hidden]{display:none}
+#city{margin:0;min-height:44px;background:white;border-color:var(--line)}
+#city:focus{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:-1px}
+#city[aria-expanded=true]{border-color:var(--ink);border-bottom-color:var(--line);outline:none}
+.city-suggestions{border:1px solid var(--ink);border-top:0;background:#fff;max-height:min(200px,32dvh);overflow-y:auto;overscroll-behavior:contain}
+.city-suggestions button{display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:var(--type-body);line-height:1.25}
+.city-suggestions button:last-child{border-bottom:0}
+.city-suggestions button:hover,.city-suggestions button[aria-selected=true]{background:var(--field)}
+.city-suggestions button:focus-visible{outline:1px solid var(--ink);outline-offset:-1px}
 .demo-status{position:absolute;top:calc(4.7% - 1px);right:4.7%;font-size:clamp(12px,.98vw,20px);color:var(--ink);letter-spacing:-.02em;display:inline-flex;align-items:center;gap:5px}
 .sample{display:grid;grid-template-columns:1fr auto;align-items:center;border:1px dashed #bfbeb8;padding:12px;margin:6px 0 10px;font-size:14px;gap:6px}
 .sample small{grid-column:span 2;color:#55554f;font-size:13px}

@@ -192,8 +192,10 @@ function product(id,media=0){
         <label class="option"><input id="frame" type="checkbox" ${state.frame?'checked':''}> С рамой</label>
         <label class="option"><input id="delivery" type="checkbox" ${state.delivery?'checked':''}> С доставкой</label>
       </div>
-      <input type="text" id="city" class="input" list="delivery-cities" placeholder="Город доставки" autocomplete="address-level2" aria-label="Город доставки" maxlength="80" ${state.delivery?'required':'hidden'}>
-      <datalist id="delivery-cities">${deliveryCities.map(city=>`<option value="${city}"></option>`).join('')}</datalist>
+      <div class="city-picker" ${state.delivery?'':'hidden'}>
+        <input type="text" id="city" class="input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="delivery-cities" placeholder="Город доставки" autocomplete="off" aria-label="Город доставки" maxlength="80" ${state.delivery?'required':''}>
+        <div id="delivery-cities" class="city-suggestions" role="listbox" aria-label="Подходящие города" hidden></div>
+      </div>
       <div class="actionbar"><a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Отправить заявку в Telegram ${icon('external')}</a></div>`}
     </div>
   </div>`);
@@ -218,6 +220,75 @@ function request(){
 function message(){
   const telegram=$('#telegram');
   if(telegram)telegram.href=seller+'?text='+encodeURIComponent(request());
+}
+function normalizeCity(value){
+  return value.trim().toLocaleLowerCase('ru-RU').replaceAll('ё','е').replace(/[-‐‑–—]+/g,' ').replace(/\s+/g,' ');
+}
+function hideCitySuggestions(){
+  const city=$('#city'),box=$('#delivery-cities');
+  if(!city||!box)return;
+  box.hidden=true;
+  box.replaceChildren();
+  city.setAttribute('aria-expanded','false');
+  city.removeAttribute('aria-activedescendant');
+}
+function updateCitySuggestions(){
+  const city=$('#city'),box=$('#delivery-cities');
+  if(!city||!box)return;
+  const query=normalizeCity(city.value);
+  if(!query||!state.delivery){hideCitySuggestions();return;}
+  const matches=deliveryCities.filter(name=>normalizeCity(name).includes(query));
+  const leading=matches.filter(name=>normalizeCity(name).startsWith(query));
+  const remaining=matches.filter(name=>!normalizeCity(name).startsWith(query));
+  const options=[...leading,...remaining].slice(0,5);
+  if(!options.length){hideCitySuggestions();return;}
+  box.innerHTML=options.map((name,index)=>`<button type="button" id="city-option-${index}" data-city="${name}" role="option" aria-selected="false" tabindex="-1">${name}</button>`).join('');
+  box.hidden=false;
+  city.setAttribute('aria-expanded','true');
+  city.removeAttribute('aria-activedescendant');
+}
+function chooseCity(name){
+  const city=$('#city');
+  city.value=name;
+  city.setCustomValidity('');
+  state.city=name;
+  hideCitySuggestions();
+  city.focus({preventScroll:true});
+  message();
+}
+function handleCityKey(event){
+  const city=event.target,box=$('#delivery-cities');
+  if(!box)return;
+  if(event.key==='Tab'){hideCitySuggestions();return;}
+  if(event.key==='Escape'&&!box.hidden){
+    event.preventDefault();
+    event.stopPropagation();
+    hideCitySuggestions();
+    return;
+  }
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+    if(box.hidden)updateCitySuggestions();
+    const options=[...box.querySelectorAll('[data-city]')];
+    if(!options.length)return;
+    event.preventDefault();
+    const active=options.findIndex(option=>option.getAttribute('aria-selected')==='true');
+    const next=active<0?(event.key==='ArrowDown'?0:options.length-1):
+      (active+(event.key==='ArrowDown'?1:-1)+options.length)%options.length;
+    options.forEach((option,index)=>option.setAttribute('aria-selected',String(index===next)));
+    city.setAttribute('aria-activedescendant',options[next].id);
+    options[next].scrollIntoView({block:'nearest'});
+  }
+  if(event.key==='Enter'&&!box.hidden){
+    const active=box.querySelector('[aria-selected="true"]');
+    const options=box.querySelectorAll('[data-city]');
+    const selected=active||(options.length===1?options[0]:null);
+    if(selected){
+      event.preventDefault();
+      chooseCity(selected.dataset.city);
+    }else{
+      hideCitySuggestions();
+    }
+  }
 }
 function showFull(index,archiveMode){
   state.gallery=archiveMode;
@@ -246,6 +317,7 @@ function dismiss(){
 panel.oncancel=e=>{e.preventDefault();dismiss()};
 panel.onclose=()=>{if(!panel.open){state.work=null}};
 document.addEventListener('keydown',e=>{
+ if(e.target.id==='city'){handleCityKey(e);return;}
  if(e.target.matches('input,textarea')||!(full.open||panel.open))return;
  if(['ArrowRight','ArrowLeft'].includes(e.key))step(e.key==='ArrowRight'?1:-1);
 });
@@ -255,9 +327,10 @@ document.addEventListener('change',e=>{
   if(el.id==='delivery'){
     state.delivery=el.checked;
     const city=$('#city');
-    city.hidden=!el.checked;
+    city.closest('.city-picker').hidden=!el.checked;
     city.required=el.checked;
     city.setCustomValidity('');
+    hideCitySuggestions();
     if(el.checked)city.focus();
     message();
   }
@@ -266,10 +339,17 @@ document.addEventListener('input',e=>{
   if(e.target.id==='city'){
     state.city=e.target.value;
     e.target.setCustomValidity('');
+    updateCitySuggestions();
     message();
   }
 });
+document.addEventListener('focusin',e=>{
+  if(!e.target.closest('.city-picker'))hideCitySuggestions();
+});
 document.addEventListener('click',e=>{
+  const cityOption=e.target.closest('[data-city]');
+  if(cityOption){chooseCity(cityOption.dataset.city);return;}
+  if(!e.target.closest('.city-picker'))hideCitySuggestions();
   if(e.target===panel){
     const r=panel.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
