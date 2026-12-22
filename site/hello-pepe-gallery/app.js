@@ -55,7 +55,24 @@ function opticalKerning(root){
     });
   });
 }
-function priceOf(w){return w.price?new Intl.NumberFormat('ru-RU').format(w.price)+' ₽':'По запросу'}
+const priceNumber=new Intl.NumberFormat('ru-RU');
+const framePrices={A4:600,A3:900};
+const russianDelivery=[500,1000];
+const internationalCities=new Set(['минск','алматы','астана']);
+function rubles(amount){return priceNumber.format(amount)+' ₽'}
+function priceRange(min,max){return min===max?rubles(min):priceNumber.format(min)+'–'+rubles(max)}
+function priceOf(w){return w.price?rubles(w.price):'По запросу'}
+function framePriceOf(w){return framePrices[w.format]??null}
+function deliveryPriceOf(city){
+  const normalized=normalizeCity(city);
+  if(normalized==='екатеринбург')return [0,0];
+  if(internationalCities.has(normalized))return null;
+  return russianDelivery;
+}
+function deliveryFeeText(cost){
+  if(!cost)return 'По запросу';
+  return cost[1]===0?'Бесплатно':priceRange(...cost)+' по России';
+}
 function showsSold(w){return Boolean(w.sold)||isDemo(w)}
 function soldSticker(w){
   if(!showsSold(w))return '';
@@ -189,13 +206,14 @@ function product(id,media=0){
       <div class="price-line"><span>Цена</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>
       ${demo?`<p class="demo-explanation">Пример оформления статуса. Наличие «Бизона» можно уточнить у Натальи.</p>`:''}
       ${w.sold?'':`<div class="options">
-        <label class="option"><input id="frame" type="checkbox" ${state.frame?'checked':''}> С рамой</label>
-        <label class="option"><input id="delivery" type="checkbox" ${state.delivery?'checked':''}> С доставкой</label>
+        <label class="option"><input id="frame" type="checkbox" ${state.frame?'checked':''}><span class="option-text"><span>С рамой</span><small class="option-fee">${framePriceOf(w)===null?'По запросу':'+'+rubles(framePriceOf(w))}</small></span></label>
+        <label class="option"><input id="delivery" type="checkbox" ${state.delivery?'checked':''}><span class="option-text"><span>С доставкой</span><small class="option-fee" id="delivery-fee">500–1 000 ₽ по России</small><small class="option-note" id="delivery-free-note">По ЕКБ бесплатно</small></span></label>
       </div>
       <div class="city-picker" ${state.delivery?'':'hidden'}>
         <input type="text" id="city" class="input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="delivery-cities" placeholder="Город доставки" autocomplete="off" aria-label="Город доставки" maxlength="80" ${state.delivery?'required':''}>
         <div id="delivery-cities" class="city-suggestions" role="listbox" aria-label="Подходящие города" hidden></div>
       </div>
+      <div class="order-total" id="order-total" aria-live="polite" hidden><span id="order-total-label">Итого</span><span id="order-total-price"></span></div>
       <div class="actionbar"><a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Отправить заявку в Telegram ${icon('external')}</a></div>`}
     </div>
   </div>`);
@@ -214,15 +232,40 @@ function request(){
   const w=state.work;
   return [`Хочу купить оригинал № ${w.number} «${w.title}» из коллекции Hello Pepe.`,
     `Формат: ${w.format||'уточняется'}. Цена: ${priceOf(w)}.`,
-    state.frame?'С рамой.':'Без рамы.',
-    state.delivery?'Нужна доставка'+(state.city.trim()?' ('+state.city.trim()+')':'')+'.':'Доставка не нужна.'].join('\n');
+    state.frame?'С рамой'+(framePriceOf(w)===null?' (стоимость уточняется)':' (+'+rubles(framePriceOf(w))+')')+'.':'Без рамы.',
+    state.delivery?deliveryRequestLine():'Доставка не нужна.'].join('\n');
+}
+function deliveryRequestLine(){
+  const city=state.city.trim();
+  const cost=deliveryPriceOf(city);
+  return 'Нужна доставка'+(city?' ('+city+')':'')+', '+(!cost?'стоимость уточняется':cost[1]===0?'бесплатно':priceRange(...cost))+'.';
+}
+function updateOrderPrice(w){
+  const selectedQuote=deliveryPriceOf(state.delivery?state.city:'');
+  $('#delivery-fee').textContent=deliveryFeeText(selectedQuote);
+  $('#delivery-free-note').hidden=!selectedQuote||selectedQuote[1]===0;
+  const total=$('#order-total');
+  total.hidden=!(state.frame||state.delivery);
+  if(total.hidden)return;
+  const frame=state.frame?framePriceOf(w):0;
+  const shipping=state.delivery?selectedQuote:[0,0];
+  const knownBase=Boolean(w.price)&&frame!==null;
+  const label=$('#order-total-label'),price=$('#order-total-price');
+  label.textContent=state.delivery&&!shipping?'Итого без доставки':
+    state.delivery&&shipping[0]!==shipping[1]?'Итого по России':'Итого';
+  if(!knownBase){price.textContent='Уточняется';return;}
+  const base=w.price+frame;
+  price.textContent=shipping?priceRange(base+shipping[0],base+shipping[1]):rubles(base);
 }
 function message(){
   const telegram=$('#telegram');
-  if(telegram)telegram.href=seller+'?text='+encodeURIComponent(request());
+  if(!telegram)return;
+  updateOrderPrice(state.work);
+  telegram.href=seller+'?text='+encodeURIComponent(request());
 }
 function normalizeCity(value){
-  return value.trim().toLocaleLowerCase('ru-RU').replaceAll('ё','е').replace(/[-‐‑–—]+/g,' ').replace(/\s+/g,' ');
+  const normalized=value.trim().toLocaleLowerCase('ru-RU').replaceAll('ё','е').replace(/[-‐‑–—]+/g,' ').replace(/\s+/g,' ');
+  return normalized==='екб'?'екатеринбург':normalized;
 }
 function hideCitySuggestions(){
   const city=$('#city'),box=$('#delivery-cities');
