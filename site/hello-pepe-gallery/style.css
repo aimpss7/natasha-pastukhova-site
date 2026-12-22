@@ -298,20 +298,36 @@ textarea{resize:vertical;min-height:145px;margin:8px 0}
 .price-line{margin-bottom:6px}
 .copy-request{display:flex;align-items:center;gap:7px;justify-content:center;min-height:44px;width:100%;color:#55554f;font-size:14px;margin-top:5px}
 .copy-request svg{height:16px;width:16px}
-/* Frame and two delivery choices follow the gallery's compact typography. */
-.product .frame-option{display:flex;align-items:center;width:100%;min-height:36px;gap:8px;margin:2px 0 7px;padding:0}
-.product .frame-option .option-fee{margin-left:3px}
-.delivery-caption{font-size:var(--type-small);color:var(--muted);margin:0 0 4px}
-.product .delivery-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin:0 0 10px}
-.product .delivery-options .option{display:grid;grid-template-columns:17px minmax(0,1fr);align-items:start;gap:7px;width:auto;min-height:42px;padding:4px 0}
-.product .delivery-options input{margin-top:2px}
-.option-text{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.2}
-.option-fee{font:400 clamp(11px,.85vw,13px)/1.2 var(--body);color:var(--muted);letter-spacing:-.02em}
-.order-total[hidden]{display:none}
-.order-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0 10px;border-top:1px solid var(--line);font-size:var(--type-small);line-height:1.3}
-.order-total span:first-child{color:var(--muted)}
-.order-total span:last-child{white-space:nowrap;font-weight:400}
-.city-picker{margin:0 0 10px;width:100%}
+/* Order controls extend the artwork's ruled detail sheet. */
+.product .info dl:has(+ .frame-option){margin-bottom:0}
+.product .option{font:400 15px/1.35 var(--body);letter-spacing:-.02em}
+.product .frame-option{display:flex;align-items:center;width:100%;min-height:44px;gap:8px;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+.product .frame-option input{width:15px;height:15px;flex:none}
+.product .frame-option .option-fee{margin-left:auto}
+.delivery-caption{font:400 var(--type-small)/1.3 var(--body);color:var(--muted);margin:12px 0 2px}
+.product .delivery-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;width:min(100%,270px);margin:0 0 6px}
+.product .delivery-options .option{display:grid;grid-template-columns:14px minmax(0,1fr);align-content:start;align-items:start;gap:7px;width:auto;min-height:44px;padding:5px 0}
+.product .delivery-options .option input{appearance:none;-webkit-appearance:none;display:block;width:14px;height:14px;box-sizing:border-box;border:1px solid var(--muted);border-radius:50%;background:#fff;margin:calc((1.25em - 14px)/2) 0 0;cursor:pointer}
+.product .delivery-options .option input:checked{border-color:var(--ink);background:radial-gradient(circle at center,var(--ink) 0 3.5px,transparent 4px)}
+.product .delivery-options .option input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(forced-colors:active){.product .delivery-options .option input{appearance:auto;-webkit-appearance:auto}}
+.option-text{display:grid;gap:2px;min-width:0;line-height:1.25}
+.option-fee{font:400 13px/1.3 var(--body);color:var(--muted);letter-spacing:-.02em}
+.order-total{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:10px 0 12px;border-top:1px solid var(--line);font:400 15px/1.25 var(--body)}
+.order-total-description{display:grid;gap:3px;min-width:0;color:var(--muted)}
+.order-total-description small{font:400 12px/1.3 var(--body);color:var(--muted)}
+.order-total-description small[hidden]{display:none}
+#order-total-price{flex:none;color:var(--ink);font:400 clamp(27px,2.4vw,36px)/1.1 var(--heading);letter-spacing:-.035em;word-spacing:-.12em;white-space:nowrap}
+#order-total-price.is-range{font-size:clamp(20px,2vw,27px)}
+#order-total-price.is-unknown{font-size:var(--type-medium)}
+.city-picker{margin:0 0 9px;width:100%}
+@media(max-width:720px){
+ .product .option{font-size:14px}
+ .option-fee{font-size:12px}
+ .product .delivery-options{gap:0 8px}
+ #order-total-price{font-size:28px}
+ #order-total-price.is-range{font-size:20px}
+}
 .city-picker[hidden],.city-suggestions[hidden]{display:none}
 #city{margin:0;min-height:44px;background:white;border-color:var(--line)}
 #city:focus{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:-1px}
@@ -786,3 +802,5 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
 }
 .sold-sticker.positioned{visibility:visible}
 .demo-explanation{font-size:var(--type-small);color:var(--muted);margin:8px 0 12px;line-height:1.35}
+
+.product .actionbar .primary{min-height:50px;padding:12px 16px;font-size:var(--type-body)}

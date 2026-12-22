@@ -203,19 +203,19 @@ function product(id,media=0){
         <div><dt>Формат</dt><dd>${w.format||'Уточняется'}</dd></div>
         <div><dt>Материал</dt><dd>${w.material||'Уточняется'}</dd></div>
       </dl>
-      <div class="price-line"><span>Цена</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>
+      ${w.sold?`<div class="price-line"><span>Цена</span><strong>Продано</strong></div>`:''}
       ${demo?`<p class="demo-explanation">Пример оформления статуса. Наличие «Бизона» можно уточнить у Натальи.</p>`:''}
       ${w.sold?'':`<label class="option frame-option"><input id="frame" type="checkbox" ${state.frame?'checked':''}><span>С рамой</span><small class="option-fee">${framePriceOf(w)===null?'По запросу':'+'+rubles(framePriceOf(w))}</small></label>
       <div class="delivery-caption">Доставка</div>
       <div class="options delivery-options" role="group" aria-label="Доставка">
-        <label class="option"><input id="delivery-ekb" type="checkbox" ${state.delivery==='ekb'?'checked':''}><span class="option-text"><span>По ЕКБ</span><small class="option-fee">Бесплатно</small></span></label>
+        <label class="option"><input id="delivery-ekb" type="checkbox" ${state.delivery==='ekb'?'checked':''}><span class="option-text"><span>Екатеринбург</span><small class="option-fee">Бесплатно</small></span></label>
         <label class="option"><input id="delivery-other" type="checkbox" ${state.delivery==='other'?'checked':''}><span class="option-text"><span>Другой город</span><small class="option-fee" id="delivery-fee">500–1 000 ₽</small></span></label>
       </div>
       <div class="city-picker" ${state.delivery==='other'?'':'hidden'}>
         <input type="text" id="city" class="input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="delivery-cities" placeholder="Город доставки" autocomplete="off" aria-label="Город доставки" maxlength="80" ${state.delivery==='other'?'required':''}>
         <div id="delivery-cities" class="city-suggestions" role="listbox" aria-label="Подходящие города" hidden></div>
       </div>
-      <div class="order-total" id="order-total" aria-live="polite" hidden><span id="order-total-label">Итого</span><span id="order-total-price"></span></div>
+      <div class="order-total" id="order-total" aria-live="polite"><div class="order-total-description"><span id="order-total-label">Цена</span><small id="order-base-price" hidden></small></div><strong id="order-total-price"></strong></div>
       <div class="actionbar"><a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Отправить заявку в Telegram ${icon('external')}</a></div>`}
     </div>
   </div>`);
@@ -246,16 +246,17 @@ function updateOrderPrice(w){
   const selectedQuote=deliveryPriceOf(state.delivery==='ekb'?'Екатеринбург':state.city);
   const otherQuote=deliveryPriceOf(state.delivery==='other'?state.city:'');
   $('#delivery-fee').textContent=deliveryFeeText(otherQuote);
-  const total=$('#order-total');
-  total.hidden=!(state.frame||state.delivery);
-  if(total.hidden)return;
   const frame=state.frame?framePriceOf(w):0;
   const shipping=state.delivery?selectedQuote:[0,0];
+  const hasExtras=state.frame||!shipping||shipping[1]>0;
   const knownBase=Boolean(w.price)&&frame!==null;
-  const label=$('#order-total-label'),price=$('#order-total-price');
-  label.textContent=state.delivery&&!shipping?'Итого без доставки':
-    state.delivery&&shipping[0]!==shipping[1]?'Итого по России':'Итого';
-  if(!knownBase){price.textContent='Уточняется';return;}
+  const label=$('#order-total-label'),price=$('#order-total-price'),basePrice=$('#order-base-price');
+  label.textContent=!shipping?'Итого без доставки':hasExtras?'Итого':'Цена';
+  basePrice.hidden=!hasExtras||!w.price;
+  basePrice.textContent=basePrice.hidden?'':'Работа '+priceOf(w);
+  price.classList.toggle('is-range',Boolean(knownBase&&shipping&&shipping[0]!==shipping[1]));
+  price.classList.toggle('is-unknown',!knownBase);
+  if(!knownBase){price.textContent=hasExtras?'Уточняется':priceOf(w);return;}
   const base=w.price+frame;
   price.textContent=shipping?priceRange(base+shipping[0],base+shipping[1]):rubles(base);
 }
