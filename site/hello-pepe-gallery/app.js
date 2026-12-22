@@ -76,9 +76,9 @@ function deliveryFeeText(cost){
 function showsStatus(w){return Boolean(w.sold||w.reserved)||isDemo(w)}
 function statusSticker(w){
   if(!showsStatus(w))return '';
-  const x=78+(w.id%5)*2;
-  const y=11+(w.id%7);
-  const tilt=-7+(w.id%7)*3;
+  const x=w.reserved?89+(w.id%5):78+(w.id%5)*2;
+  const y=w.reserved?8+(w.id%5):11+(w.id%7);
+  const tilt=w.reserved?23+(w.id%7):-7+(w.id%7)*3;
   return `<span class="sold-sticker${w.reserved?' reserved-sticker':''}" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">${w.reserved?'Забронировано':'Продано'}</span>`;
 }
 function positionSoldSticker(art){
@@ -89,10 +89,16 @@ function positionSoldSticker(art){
   sticker.style.setProperty('--sold-art-width',width+'px');
   const x=parseFloat(sticker.style.getPropertyValue('--sold-x'))/100;
   const y=parseFloat(sticker.style.getPropertyValue('--sold-y'))/100;
-  const marginX=Math.min(art.clientWidth/2,sticker.offsetWidth/2+6);
-  const marginY=Math.min(height/2,sticker.offsetHeight/2+4);
+  const angle=parseFloat(sticker.style.getPropertyValue('--sold-tilt'))*Math.PI/180;
+  const sin=Math.abs(Math.sin(angle)),cos=Math.abs(Math.cos(angle));
+  const halfWidth=(sticker.offsetWidth*cos+sticker.offsetHeight*sin)/2;
+  const halfHeight=(sticker.offsetWidth*sin+sticker.offsetHeight*cos)/2;
+  const container=art.closest('.card')||art;
+  const offsetY=art.getBoundingClientRect().top-container.getBoundingClientRect().top;
+  const marginX=Math.min(art.clientWidth/2,halfWidth+6);
+  const marginY=Math.min(container.clientHeight/2,halfHeight+6);
   sticker.style.left=Math.max(marginX,Math.min(art.clientWidth-marginX,image.offsetLeft+width*x))+'px';
-  sticker.style.top=(image.offsetTop+Math.max(marginY,Math.min(height-marginY,height*y)))+'px';
+  sticker.style.top=Math.max(marginY-offsetY,Math.min(container.clientHeight-marginY-offsetY,image.offsetTop+height*y))+'px';
   sticker.classList.add('positioned');
 }
 const soldStickerObserver=new ResizeObserver(entries=>{
