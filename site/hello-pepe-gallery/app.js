@@ -203,7 +203,7 @@ function help(){
   state.work=null;
   show(topbar('Как купить')+`<div class="inset help">
    <p>В продаже оригиналы рисунков на бумаге. На фото одежда из архива марки.</p>
-   <p>Выберите рисунок, отметьте раму и доставку и отправьте заявку в Telegram.</p>
+   <p>Выберите рисунок, отметьте раму, доставку и отправьте заявку в Telegram.</p>
    <button class="primary" data-catalog>К работам ${icon('arrow')}</button>
    <a class="secondary" href="${seller}" target="_blank" rel="noopener noreferrer">Написать в Telegram ${icon('external')}</a>
   </div>`,true);
