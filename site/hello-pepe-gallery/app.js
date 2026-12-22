@@ -76,7 +76,7 @@ function deliveryFeeText(cost){
 function showsStatus(w){return Boolean(w.sold||w.reserved)||isDemo(w)}
 function statusSticker(w){
   if(!showsStatus(w))return '';
-  const x=68+(w.id%5)*2;
+  const x=78+(w.id%5)*2;
   const y=19+(w.id%7)*2;
   const tilt=-7+(w.id%7)*3;
   return `<span class="sold-sticker${w.reserved?' reserved-sticker':''}" style="--sold-x:${x}%;--sold-y:${y}%;--sold-tilt:${tilt}deg">${w.reserved?'Забронировано':'Продано'}</span>`;
@@ -89,9 +89,9 @@ function positionSoldSticker(art){
   sticker.style.setProperty('--sold-art-width',width+'px');
   const x=parseFloat(sticker.style.getPropertyValue('--sold-x'))/100;
   const y=parseFloat(sticker.style.getPropertyValue('--sold-y'))/100;
-  const marginX=Math.min(width/2,sticker.offsetWidth/2+4);
+  const marginX=Math.min(art.clientWidth/2,sticker.offsetWidth/2+6);
   const marginY=Math.min(height/2,sticker.offsetHeight/2+4);
-  sticker.style.left=(image.offsetLeft+Math.max(marginX,Math.min(width-marginX,width*x)))+'px';
+  sticker.style.left=Math.max(marginX,Math.min(art.clientWidth-marginX,image.offsetLeft+width*x))+'px';
   sticker.style.top=(image.offsetTop+Math.max(marginY,Math.min(height-marginY,height*y)))+'px';
   sticker.classList.add('positioned');
 }
