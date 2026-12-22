@@ -726,3 +726,50 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
 .mini,.media-choices button:not([data-media="0"]){background-color:var(--field)}
 .mini img,.media-choices button:not([data-media="0"]) img{filter:grayscale(50%);opacity:.86}
 
+
+/* Gallery price and the retail-style sold sticker. */
+.card .grid-price{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  column-gap:.35em;
+  row-gap:2px;
+  white-space:normal;
+}
+.card-format{white-space:nowrap;color:var(--ink)}
+.price-separator{opacity:.55}
+.sold-sticker{
+  position:absolute;
+  z-index:2;
+  left:56%;
+  top:72%;
+  transform:translate(-50%,-50%) rotate(-9deg);
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  padding:.48em .8em .44em;
+  border-radius:4px;
+  background:#ff8db8;
+  color:#64143c;
+  font:700 clamp(12px,1.35vw,22px)/1 var(--body);
+  letter-spacing:.025em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  pointer-events:none;
+  box-shadow:0 2px 3px #8f31551c;
+}
+.sold-sticker small{
+  font-size:.57em;
+  line-height:1;
+  letter-spacing:.065em;
+  font-weight:600;
+}
+.enlarge .sold-sticker{left:58%;top:71%;font-size:clamp(20px,3vw,36px)}
+@media(max-width:720px){
+  .card .sold-sticker{font-size:clamp(11px,3.2vw,17px);left:54%;top:69%}
+  .large .card .sold-sticker{font-size:clamp(16px,4vw,23px)}
+  .enlarge .sold-sticker{font-size:clamp(18px,5vw,26px)}
+}
+
+.demo-explanation{font-size:var(--type-small);color:var(--muted);margin:8px 0 12px;line-height:1.35}

@@ -39,11 +39,15 @@ function opticalKerning(root){
   });
 }
 function priceOf(w){return w.price?new Intl.NumberFormat('ru-RU').format(w.price)+' ₽':'По запросу'}
+function soldSticker(w){
+  if(!w.sold&&!isDemo(w))return '';
+  return `<span class="sold-sticker">Продано${isDemo(w)?'<small>Пример</small>':''}</span>`;
+}
 function card(w){
   return `<article class="card">
    <button class="open" data-open="${w.id}"><span class="num">№ ${w.number}</span>
-   <span class="art"><img src="${art(w.id,true)}" alt="" loading="${[3925,3929,3927].includes(w.id)?'eager':'lazy'}"></span>
-   <span class="caption">${w.title}</span><span class="grid-price">${w.sold?'Продано':priceOf(w)}</span>${isDemo(w)?'<span class="demo-status">Пример · Продано</span>':''}</button>
+   <span class="art"><img src="${art(w.id,true)}" alt="" loading="${[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${soldSticker(w)}</span>
+   <span class="caption">${w.title}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':priceOf(w)}</span></span></button>
    ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${w.title}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
   </article>`;
 }
@@ -110,7 +114,7 @@ function list(){
 function images(w){return [w.id,...w.photos.map(p=>'p'+p)]}
 function mediaHTML(w){
   const items=images(w);
-  return `<button class="enlarge" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${w.title}${state.media?' на одежде':''}">${icon('zoom')}</button>
+  return `<button class="enlarge" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${w.title}${state.media?' на одежде':''}">${state.media===0?soldSticker(w):''}${icon('zoom')}</button>
   ${items.length>1?`<div class="media-choices">${items.map((id,i)=>`<button data-media="${i}" aria-pressed="${state.media===i}"><img src="${art(id,true)}" alt="${i?'Фото на одежде '+i:'Оригинал'}"></button>`).join('')}</div>`:''}`;
 }
 function product(id,media=0){
@@ -129,9 +133,8 @@ function product(id,media=0){
         <div><dt>Формат</dt><dd>${w.format||'Уточняется'}</dd></div>
         <div><dt>Материал</dt><dd>${w.material||'Уточняется'}</dd></div>
       </dl>
-      <p class="metadata-note">Год и формат предварительные</p>
       <div class="price-line"><span>Цена</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>
-      ${demo?`<aside class="sample"><span>Пример статуса</span><strong>Продано</strong><small>Это пример оформления. Наличие «Бизона» можно уточнить у Натальи</small></aside>`:''}
+      ${demo?`<p class="demo-explanation">Пример оформления статуса. Наличие «Бизона» можно уточнить у Натальи.</p>`:''}
       ${w.sold?'':`<div class="options">
         <label class="option"><input id="frame" type="checkbox" ${state.frame?'checked':''}> С рамой</label>
         <label class="option"><input id="delivery" type="checkbox" ${state.delivery?'checked':''}> С доставкой</label>
