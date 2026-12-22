@@ -185,25 +185,18 @@ function help(){
   state.work=null;
   show(topbar('Как купить')+`<div class="inset help">
    <p>В каталоге продаются оригиналы на бумаге. Футболки и свитшоты на снимках — из архива марки</p>
-   <p>Откройте рисунок, отметьте раму и доставку и нажмите «Отправить заявку в Telegram». В чате Натальи появится готовое сообщение со ссылкой на рисунок</p>
+   <p>Откройте рисунок, отметьте раму и доставку и нажмите «Отправить заявку в Telegram». В чате Натальи появится готовая заявка</p>
    <p>Наталья подтвердит наличие, год, формат листа и условия передачи</p>
    <button class="primary" data-catalog>К работам ${icon('arrow')}</button>
    <a class="secondary" href="${seller}" target="_blank" rel="noopener noreferrer">Написать Наталье ${icon('external')}</a>
   </div>`,true);
 }
-function workURL(w){
-  const url=new URL(location.pathname,location.origin);
-  url.searchParams.set('work',w.id);
-  return url.href;
-}
 function request(){
   const w=state.work;
-  return [`Наталья, здравствуйте! Хочу купить оригинал № ${w.number} «${w.title}» из коллекции Hello Pepe.`,
+  return [`Хочу купить оригинал № ${w.number} «${w.title}» из коллекции Hello Pepe.`,
     `Формат: ${w.format||'уточняется'}. Цена: ${priceOf(w)}.`,
     state.frame?'С рамой.':'Без рамы.',
-    state.delivery?'Нужна доставка'+(state.city.trim()?' ('+state.city.trim()+')':'')+'.':'Доставка не нужна.',
-    workURL(w),
-    'Подскажите, пожалуйста, работа ещё в продаже?'].join('\n');
+    state.delivery?'Нужна доставка'+(state.city.trim()?' ('+state.city.trim()+')':'')+'.':'Доставка не нужна.'].join('\n');
 }
 function message(){
   const telegram=$('#telegram');
