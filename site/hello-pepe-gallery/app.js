@@ -188,7 +188,7 @@ function help(){
    <p>Откройте рисунок, отметьте раму и доставку и нажмите «Отправить заявку в Telegram». В чате Натальи появится готовая заявка</p>
    <p>Наталья подтвердит наличие, год, формат листа и условия передачи</p>
    <button class="primary" data-catalog>К работам ${icon('arrow')}</button>
-   <a class="secondary" href="${seller}" target="_blank" rel="noopener noreferrer">Написать Наталье ${icon('external')}</a>
+   <a class="secondary" href="${seller}" target="_blank" rel="noopener noreferrer">Написать в Telegram ${icon('external')}</a>
   </div>`,true);
 }
 function request(){
