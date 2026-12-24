@@ -135,5 +135,11 @@ const archive = [
   [20,'Заяц на чёрной футболке'],[19,'Сова и маска'],[12,'Осёл под кожаной курткой'],[13,'Футболка на мосту'],[14,'Белая футболка с моряком'],[15,'Ночная съёмка у воды'],[11,'Красный свитшот с бизоном у льва'],[17,'Кабан на ночной съёмке'],
   [16,'Нарциссы на траве'],[18,'Белые цветы и маска'],[3,'Портрет с веткой'],[4,'Красная шапка и футболка с зомби'],[5,'Бородач на белой футболке'],[2,'Два принта, пират справа'],[8,'Медведь на сером свитшоте'],[6,'Серый свитшот с казашкой на ослике'],[10,'Казашка на ослике на чёрной футболке'],[21,'Китик курит на спине'],[9,'Свитшот на вешалке'],[7,'Логотип на спине'],[1,'Упаковка Hello Pepe']
 ];
-const works = series.flatMap(({works},group)=>works.map(([id,title,description,...photos])=>({id,title,description,group,photos,year:null,format:null,price:null,material:null,...overrides[id]}))).map((work,index)=>({ ...work, number:index+1 }));
+const numberedWorks = series.flatMap(({works},group)=>works.map(([id,title,description,...photos])=>({id,title,description,group,photos,year:null,format:null,price:null,material:null,...overrides[id]}))).map((work,index)=>({ ...work, number:index+1 }));
 
+
+// Display order is independent of the permanent catalogue numbers.
+const seriesOrder = [4,5,0,6,3,1,2];
+const originalSeries = series.slice();
+series.splice(0,series.length,...seriesOrder.map(index=>originalSeries[index]));
+const works = seriesOrder.flatMap((originalGroup,group)=>numberedWorks.filter(w=>w.group===originalGroup).map(w=>({...w,group})));
