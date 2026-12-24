@@ -3,10 +3,11 @@ const $ = s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=(name,cls='')=>`<svg aria-hidden="true" class="${cls}"><use href="#${name}"/></svg>`;
 const art=(id,small=false)=>'assets/'+id+(small?(mobile.matches?'-m':'-s'):'')+'.webp';
 const find=id=>works.find(w=>w.id===Number(id));
+const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const mobile=matchMedia('(max-width:720px)');
 const panel=$('#panel'), full=$('#full'), collection=$('#collection');
 const state={group:-1, frame:false, delivery:'', city:'', work:null, media:0, gallery:false, galleryIndex:0};
-const isDemo=w=>new URLSearchParams(location.search).has('sold-preview')&&!w.sold&&!w.reserved&&w.id===3930;
+const isDemo=w=>new URLSearchParams(location.search).has('sold-preview')&&!w.sold&&!w.reserved&&!w.unavailable&&w.id===3930;
 const deliveryCities=[
   'Екатеринбург', 'Москва', 'Санкт-Петербург', 'Новосибирск', 'Казань', 'Нижний Новгород',
   'Челябинск', 'Красноярск', 'Самара', 'Уфа', 'Ростов-на-Дону', 'Краснодар',
@@ -122,17 +123,21 @@ function card(w){
   return `<article class="card">
    <button class="open" data-open="${w.id}"><span class="num">№ ${w.number}</span>
    <span class="art${showsStatus(w)?' sold-art'+(w.reserved?' reserved-art':''):''}"><img src="${art(w.id,true)}" alt="" loading="${!mobile.matches&&[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${statusSticker(w)}</span>
-   <span class="caption">${w.title}${newArrivalLabel(w)}</span><span class="grid-price">${w.format?`<span class="card-format">${w.format}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':priceOf(w)}</span></span></button>
-   ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${w.title}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
+   <span class="caption">${escapeHTML(w.title)}${newArrivalLabel(w)}</span><span class="grid-price">${w.format?`<span class="card-format">${escapeHTML(w.format)}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':w.unavailable?'Не продаётся':priceOf(w)}</span></span></button>
+   ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${escapeHTML(w.title)}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
   </article>`;
 }
 $('.tabs').innerHTML=['Все работы',...series.map(g=>g.title)].map((t,i)=>`<button data-group="${i-1}">${t}<sup>${i?series[i-1].works.length:works.length}</sup></button>`).join('');
 function render(){
-  $$('.tabs button').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.group===state.group)));
+  $$('.tabs button').forEach(el=>{
+    const group=Number(el.dataset.group);
+    el.setAttribute('aria-pressed',String(group===state.group));
+    el.querySelector('sup').textContent=group<0?works.length:works.filter(w=>w.group===group).length;
+  });
   collection.innerHTML=series.map((g,i)=>{
     if(state.group!==-1&&state.group!==i)return '';
     return `<section aria-label="${g.title}">
-    <div class="series-note ${state.group===i||i===0?'first':''}"><h2>${g.title}<sup>${g.works.length}</sup></h2></div>
+    <div class="series-note ${state.group===i||i===0?'first':''}"><h2>${g.title}<sup>${works.filter(w=>w.group===i).length}</sup></h2></div>
     <div class="grid">${works.filter(w=>w.group===i).map(card).join('')}</div></section>`;
   }).join('');
   keepShortWords(collection); opticalKerning(collection);
@@ -192,7 +197,7 @@ function list(){
 function images(w){return [w.id,...w.photos.map(p=>'p'+p)]}
 function mediaHTML(w){
   const items=images(w);
-  return `<button class="enlarge${state.media===0&&showsStatus(w)?' sold-art'+(w.reserved?' reserved-art':''):''}" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${w.title}${state.media?' на одежде':''}">${state.media===0?statusSticker(w):''}${icon('zoom')}</button>
+  return `<button class="enlarge${state.media===0&&showsStatus(w)?' sold-art'+(w.reserved?' reserved-art':''):''}" data-enlarge aria-label="Увеличить изображение"><img src="${art(items[state.media])}" alt="${escapeHTML(w.title)}${state.media?' на одежде':''}">${state.media===0?statusSticker(w):''}${icon('zoom')}</button>
   ${items.length>1?`<div class="media-choices">${items.map((id,i)=>`<button data-media="${i}" aria-pressed="${state.media===i}"><img src="${art(id,true)}" alt="${i?'Фото на одежде '+i:'Оригинал'}"></button>`).join('')}</div>`:''}`;
 }
 function trackGallery(type,w=null,detail=''){
@@ -208,17 +213,18 @@ function product(id,media=0,track=true){
     <div class="media">${mediaHTML(w)}</div>
     <div class="info">
       <div class="work-meta"><span>№ ${w.number}</span><span>${series[w.group].title}</span></div><div class="micro">Наталья Пастухова</div>
-      <h2 id="dialog-title">${w.title}${newArrivalLabel(w)}</h2>
+      <h2 id="dialog-title">${escapeHTML(w.title)}${newArrivalLabel(w)}</h2>
 
       <dl>
-        <div><dt>Год</dt><dd>${w.year||'Уточняется'}</dd></div>
-        <div><dt>Формат</dt><dd>${w.format||'Уточняется'}</dd></div>
-        <div><dt>Материал</dt><dd>${w.material||'Уточняется'}</dd></div>
+        <div><dt>Год</dt><dd>${escapeHTML(w.year||'Уточняется')}</dd></div>
+        <div><dt>Формат</dt><dd>${escapeHTML(w.format||'Уточняется')}</dd></div>
+        <div><dt>Материал</dt><dd>${escapeHTML(w.material||'Уточняется')}</dd></div>
       </dl>
-      ${w.sold||w.reserved?`<div class="price-line"><span>Цена</span><strong>${w.sold?'Продано':priceOf(w)}</strong></div>`:''}
+      ${w.sold||w.reserved||w.unavailable?`<div class="price-line"><span>Цена</span><strong>${w.sold?'Продано':w.unavailable?'Не продаётся':priceOf(w)}</strong></div>`:''}
       ${w.reserved&&!w.sold?`<div class="actionbar"><button class="primary" type="button" disabled>Забронировано</button></div>`:''}
+      ${w.unavailable?`<div class="actionbar"><button class="primary" type="button" disabled>Не продаётся</button></div>`:''}
       ${demo?`<p class="demo-explanation">Пример оформления статуса. Наличие «Бизона» можно уточнить у Натальи.</p>`:''}
-      ${w.sold||w.reserved?'':`<label class="option frame-option"><input id="frame" type="checkbox" ${state.frame?'checked':''}><span>С рамой</span><small class="option-fee">${framePriceOf(w)===null?'По запросу':'+'+rubles(framePriceOf(w))}</small></label>
+      ${w.sold||w.reserved||w.unavailable?'':`<label class="option frame-option"><input id="frame" type="checkbox" ${state.frame?'checked':''}><span>С рамой</span><small class="option-fee">${framePriceOf(w)===null?'По запросу':'+'+rubles(framePriceOf(w))}</small></label>
       <div class="delivery-caption">Доставка</div>
       <div class="options delivery-options" role="group" aria-label="Доставка">
         <label class="option"><input id="delivery-ekb" type="checkbox" ${state.delivery==='ekb'?'checked':''}><span class="option-text"><span>Екатеринбург</span><small class="option-fee">Бесплатно</small></span></label>
@@ -232,7 +238,7 @@ function product(id,media=0,track=true){
       <div class="actionbar"><a class="primary" id="telegram" target="_blank" rel="noopener noreferrer">Отправить заявку в Telegram ${icon('external')}</a></div>`}
     </div>
   </div>`);
-  if(!w.sold&&!w.reserved){$('#city').value=state.city;message()}
+  if(!w.sold&&!w.reserved&&!w.unavailable){$('#city').value=state.city;message()}
 }
 function help(){
   trackGallery('help_open');
@@ -366,7 +372,7 @@ function showFull(index,archiveMode){
   const matched=archiveMode?works.find(v=>v.photos.includes(+id.slice(1))):null;
   full.innerHTML=topbar((state.galleryIndex+1)+' / '+entries.length,entries.length>1)+`
     <div class="viewport"><img data-zoom src="${art(id)}" alt="${text}"></div>
-    <div class="return">${matched?`<button data-match="${matched.id}">${matched.title} · № ${matched.number} ↗</button>`:text}</div>`;
+    <div class="return">${matched?`<button data-match="${matched.id}">${escapeHTML(matched.title)} · № ${matched.number} ↗</button>`:text}</div>`;
   keepShortWords(full);
   if(!full.open)full.showModal();
 }
@@ -593,44 +599,54 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
 const linkedWork=new URLSearchParams(location.search).get('work');
 if(linkedWork&&find(linkedWork))product(linkedWork);
 
-// The public catalogue sheet is the source of availability. Only the ID and status columns are requested.
-const registryStatusURL='https://docs.google.com/spreadsheets/d/1pmh5pYaltRrR18yTO5y7AVn9L0qn0si3bhb_pb0DNU8/gviz/tq?gid=1038508874&tqx=out%3Ajson&tq=select%20L%2CI';
-let statusRequestPending=false;
-function parseRegistryStatuses(text){
+// Read only the published snapshot. Registry drafts are never applied to the gallery.
+const publishedCatalogURL='https://docs.google.com/spreadsheets/d/1pmh5pYaltRrR18yTO5y7AVn9L0qn0si3bhb_pb0DNU8/gviz/tq?gid=625240301&tqx=out%3Ajson&tq=select%20A%2CB%2CC%2CD%2CE%2CF%2CG%2CH%2CI%2CJ';
+let catalogRequestPending=false;
+function parsePublishedCatalog(text){
   const match=text.match(/google\.visualization\.Query\.setResponse\(([\s\S]+)\);?\s*$/);
-  if(!match)throw new Error('Invalid registry response');
+  if(!match)throw new Error('Invalid published catalogue response');
   const result=JSON.parse(match[1]);
-  if(result.status!=='ok'||!Array.isArray(result.table?.rows))throw new Error('Registry unavailable');
-  return new Map(result.table.rows.map(row=>[String(row.c?.[0]?.v??'').trim(),String(row.c?.[1]?.v??'').trim().toLowerCase().replaceAll('ё','е')]));
+  if(result.status!=='ok'||!Array.isArray(result.table?.rows))throw new Error('Published catalogue unavailable');
+  return new Map(result.table.rows.map(row=>{
+    const value=index=>row.c?.[index]?.v??null;
+    return [String(value(0)).trim(),{
+      title:String(value(1)??'').trim(),group:series.findIndex(g=>g.title===String(value(2)??'').trim()),
+      price:typeof value(3)==='number'&&Number.isFinite(value(3))&&value(3)>0?value(3):null,
+      format:String(value(4)??'').trim().replace('А','A')||null,year:value(5),
+      material:String(value(6)??'').trim()||null,status:String(value(7)??'').trim().toLowerCase().replaceAll('ё','е'),
+      description:String(value(8)??'').trim(),number:Number(value(9))
+    }];
+  }));
 }
-function applyRegistryStatuses(statuses){
+function applyPublishedCatalog(cards){
   const changed=[];
   for(const w of works){
-    const status=statuses.get(String(w.id));
-    if(!['продано','резерв','забронировано','в наличии','не уточнено'].includes(status))continue;
-    const sold=status==='продано';
-    const reserved=status==='резерв'||status==='забронировано';
-    if(Boolean(w.sold)===sold&&Boolean(w.reserved)===reserved)continue;
-    w.sold=sold;w.reserved=reserved;changed.push(w.id);
+    const card=cards.get(String(w.id));
+    if(!card||card.number!==w.number||!card.title||card.group<0||!['продано','резерв','забронировано','в наличии','не уточнено','не продается'].includes(card.status))continue;
+    const {status,number,...fields}=card;
+    const updates={...fields,sold:status==='продано',reserved:status==='резерв'||status==='забронировано',unavailable:status==='не продается'};
+    if(Object.entries(updates).every(([key,value])=>key==='sold'||key==='reserved'||key==='unavailable'?Boolean(w[key])===value:w[key]===value))continue;
+    Object.assign(w,updates);
+    changed.push(w.id);
   }
   return changed;
 }
-async function refreshRegistryStatuses(){
-  if(statusRequestPending||document.hidden)return;
-  statusRequestPending=true;
+async function refreshPublishedCatalog(){
+  if(catalogRequestPending||document.hidden)return;
+  catalogRequestPending=true;
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),8000);
   try{
-    const response=await fetch(registryStatusURL,{cache:'no-store',credentials:'omit',signal:controller.signal});
-    if(!response.ok)throw new Error('Registry unavailable');
-    const changed=applyRegistryStatuses(parseRegistryStatuses(await response.text()));
+    const response=await fetch(publishedCatalogURL,{cache:'no-store',credentials:'omit',signal:controller.signal});
+    if(!response.ok)throw new Error('Published catalogue unavailable');
+    const changed=applyPublishedCatalog(parsePublishedCatalog(await response.text()));
     if(changed.length){
       render();
       if(panel.open&&state.work&&changed.includes(state.work.id))product(state.work.id,state.media,false);
     }
-  }catch{ /* Keep the last known statuses if the registry is unreachable. */ }
-  finally{clearTimeout(timeout);statusRequestPending=false;}
+  }catch{ /* Keep the last known published data if Google Sheets is unreachable. */ }
+  finally{clearTimeout(timeout);catalogRequestPending=false;}
 }
-refreshRegistryStatuses();
-setInterval(refreshRegistryStatuses,30000);
-document.addEventListener('visibilitychange',refreshRegistryStatuses);
+refreshPublishedCatalog();
+setInterval(refreshPublishedCatalog,30000);
+document.addEventListener('visibilitychange',refreshPublishedCatalog);
