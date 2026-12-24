@@ -139,7 +139,8 @@ function render(){
   observeSoldStickers();
 
 }
-const photoRatios={1:[524,640],2:[640,427],3:[640,427],4:[640,427],5:[640,414],21:[514,640]};
+archive.splice(0,archive.length,...shuffled(archive));
+const photoRatios={22:[427, 640],23:[432, 640],24:[640, 476],25:[640, 476],26:[640, 476],27:[640, 426],28:[640, 426],1:[524,640],2:[640,427],3:[640,427],4:[640,427],5:[640,414],21:[514,640]};
 const photoStrip=$('#photos');
 function archiveStripHTML(clone=false){
   return archive.map(([n,alt])=>{
