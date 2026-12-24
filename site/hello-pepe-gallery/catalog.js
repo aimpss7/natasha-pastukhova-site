@@ -44,7 +44,6 @@ const overrides = {
   3975: { title: "Ёж", format: "A4", material: "Бумага, гелевая ручка", newArrival: true },
   3976: { title: "Лань с серьгами", format: "A4", material: "Бумага, гелевая ручка", newArrival: true },
   3977: { title: "Медведь в листьях", format: "A4", material: "Бумага, гелевая ручка", newArrival: true },
-  3978: { title: "Медведь с открытой пастью", format: "A4", material: "Бумага, гелевая ручка", newArrival: true },
   3979: { title: "Зверь в треуголке", format: "A4", material: "Бумага, гелевая ручка", newArrival: true },
   3980: { title: "Заяц из листьев", format: "A4", material: "Бумага, гелевая ручка", newArrival: true },
   3981: { title: "Заяц с бабочкой", format: "A4", material: "Бумага, гелевая ручка", newArrival: true },
@@ -112,7 +111,6 @@ const series = [
       [3975, "Ёж", "Ёж с узорчатыми иголками и маленькими лапами"],
       [3976, "Лань с серьгами", "Морда лани с геометрическим узором и подвесками у ушей"],
       [3977, "Медведь в листьях", "Морда медведя в обрамлении листьев и треугольников"],
-      [3978, "Медведь с открытой пастью", "Морда медведя из треугольников с открытой пастью"],
       [3979, "Зверь в треуголке", "Лесной зверь в чёрной шляпе с якорем"],
       [3980, "Заяц из листьев", "Заяц в профиль, покрытый узором из листьев"],
       [3981, "Заяц с бабочкой", "Заяц с чёрной бабочкой и разлетающимися листьями"],
@@ -136,7 +134,7 @@ const archive = [
   [16,'Нарциссы на траве'],[18,'Белые цветы и маска'],[3,'Портрет с веткой'],[4,'Красная шапка и футболка с зомби'],[5,'Бородач на белой футболке'],[2,'Два принта, пират справа'],[8,'Медведь на сером свитшоте'],[6,'Серый свитшот с казашкой на ослике'],[10,'Казашка на ослике на чёрной футболке'],[21,'Китик курит на спине'],[9,'Свитшот на вешалке'],[7,'Логотип на спине'],[1,'Упаковка Hello Pepe'],
   [22, "Рысь на платье"], [23, "Рысь на белой футболке у воды"], [24, "Объятия на серой футболке с собакой"], [25, "Зверь на скутере на серой футболке"], [26, "Объятия на футболке"], [27, "Рысь на белой футболке"], [28, "Рысь крупным планом"]
 ];
-const numberedWorks = series.flatMap(({works},group)=>works.map(([id,title,description,...photos])=>({id,title,description,group,photos,year:null,format:null,price:null,material:null,...overrides[id]}))).map((work,index)=>({ ...work, number:index+1 }));
+const numberedWorks = series.flatMap(({works},group)=>works.map(([id,title,description,...photos])=>({id,title,description,group,photos,year:null,format:null,price:null,material:null,...overrides[id]}))).map((work,index)=>({ ...work, number:index+1+(index>=41?1:0) }));
 
 
 // Display order is independent of the permanent catalogue numbers.
