@@ -132,7 +132,7 @@ function render(){
   collection.innerHTML=series.map((g,i)=>{
     if(state.group!==-1&&state.group!==i)return '';
     return `<section aria-label="${g.title}">
-    ${state.group===-1&&i===0?'':`<div class="series-note ${state.group===i?'first':''}"><h2>${g.title}<sup>${g.works.length}</sup></h2></div>`}
+    <div class="series-note ${state.group===i||i===0?'first':''}"><h2>${g.title}<sup>${g.works.length}</sup></h2></div>
     <div class="grid">${works.filter(w=>w.group===i).map(card).join('')}</div></section>`;
   }).join('');
   keepShortWords(collection); opticalKerning(collection);
