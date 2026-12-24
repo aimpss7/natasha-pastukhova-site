@@ -198,9 +198,9 @@ function mediaHTML(w){
 function trackGallery(type,w=null,detail=''){
   window.galleryAnalytics?.track(type,w?'№ '+w.number+' '+w.title:'',detail);
 }
-function product(id,media=0){
+function product(id,media=0,track=true){
   const w=find(id); if(!w)return;
-  trackGallery('work_open',w,media?'На одежде':'Оригинал');
+  if(track)trackGallery('work_open',w,media?'На одежде':'Оригинал');
   state.work=w;state.media=media;
   const demo=isDemo(w);
   show(`<div class="topline product-tools"><div class="row-actions">${arrows}${closeButton}</div></div>`+`
@@ -592,3 +592,45 @@ if(new URLSearchParams(location.search).get('collage')!=='auto'){
 
 const linkedWork=new URLSearchParams(location.search).get('work');
 if(linkedWork&&find(linkedWork))product(linkedWork);
+
+// The public catalogue sheet is the source of availability. Only the ID and status columns are requested.
+const registryStatusURL='https://docs.google.com/spreadsheets/d/1pmh5pYaltRrR18yTO5y7AVn9L0qn0si3bhb_pb0DNU8/gviz/tq?gid=1038508874&tqx=out%3Ajson&tq=select%20L%2CI';
+let statusRequestPending=false;
+function parseRegistryStatuses(text){
+  const match=text.match(/google\.visualization\.Query\.setResponse\(([\s\S]+)\);?\s*$/);
+  if(!match)throw new Error('Invalid registry response');
+  const result=JSON.parse(match[1]);
+  if(result.status!=='ok'||!Array.isArray(result.table?.rows))throw new Error('Registry unavailable');
+  return new Map(result.table.rows.map(row=>[String(row.c?.[0]?.v??'').trim(),String(row.c?.[1]?.v??'').trim().toLowerCase().replaceAll('ё','е')]));
+}
+function applyRegistryStatuses(statuses){
+  const changed=[];
+  for(const w of works){
+    const status=statuses.get(String(w.id));
+    if(!['продано','резерв','забронировано','в наличии','не уточнено'].includes(status))continue;
+    const sold=status==='продано';
+    const reserved=status==='резерв'||status==='забронировано';
+    if(Boolean(w.sold)===sold&&Boolean(w.reserved)===reserved)continue;
+    w.sold=sold;w.reserved=reserved;changed.push(w.id);
+  }
+  return changed;
+}
+async function refreshRegistryStatuses(){
+  if(statusRequestPending||document.hidden)return;
+  statusRequestPending=true;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+    const response=await fetch(registryStatusURL,{cache:'no-store',credentials:'omit',signal:controller.signal});
+    if(!response.ok)throw new Error('Registry unavailable');
+    const changed=applyRegistryStatuses(parseRegistryStatuses(await response.text()));
+    if(changed.length){
+      render();
+      if(panel.open&&state.work&&changed.includes(state.work.id))product(state.work.id,state.media,false);
+    }
+  }catch{ /* Keep the last known statuses if the registry is unreachable. */ }
+  finally{clearTimeout(timeout);statusRequestPending=false;}
+}
+refreshRegistryStatuses();
+setInterval(refreshRegistryStatuses,30000);
+document.addEventListener('visibilitychange',refreshRegistryStatuses);
