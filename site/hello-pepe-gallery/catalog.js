@@ -134,11 +134,12 @@ const archive = [
   [16,'Нарциссы на траве'],[18,'Белые цветы и маска'],[3,'Портрет с веткой'],[4,'Красная шапка и футболка с зомби'],[5,'Бородач на белой футболке'],[2,'Два принта, пират справа'],[8,'Медведь на сером свитшоте'],[6,'Серый свитшот с казашкой на ослике'],[10,'Казашка на ослике на чёрной футболке'],[21,'Китик курит на спине'],[9,'Свитшот на вешалке'],[7,'Логотип на спине'],[1,'Упаковка Hello Pepe'],
   [22, "Пума на платье"], [23, "Пума на белой футболке у воды"], [24, "Пипа в маске зайца на серой футболке с собакой"], [25, "Пипа на моцике на серой футболке"], [26, "Пипа в маске зайца на футболке"], [27, "Пума на белой футболке"], [28, "Пума крупным планом"]
 ];
-const numberedWorks = series.flatMap(({works},group)=>works.map(([id,title,description,...photos])=>({id,title,description,group,photos,year:null,format:null,price:null,material:null,...overrides[id]}))).map((work,index)=>({ ...work, number:index+1+(index>=41?1:0) }));
+const catalogueWorks = series.flatMap(({works},group)=>works.map(([id,title,description,...photos])=>({id,title,description,group,photos,year:null,format:null,price:null,material:null,...overrides[id]})));
 
 
-// Display order is independent of the permanent catalogue numbers.
+
+// Number works in display order; the image ID remains the permanent identifier.
 const seriesOrder = [4,5,0,6,3,1,2];
 const originalSeries = series.slice();
 series.splice(0,series.length,...seriesOrder.map(index=>originalSeries[index]));
-const works = seriesOrder.flatMap((originalGroup,group)=>numberedWorks.filter(w=>w.group===originalGroup).map(w=>({...w,group})));
+const works = seriesOrder.flatMap((originalGroup,group)=>catalogueWorks.filter(w=>w.group===originalGroup).map(w=>({...w,group}))).map((work,index)=>({...work,number:index+1}));

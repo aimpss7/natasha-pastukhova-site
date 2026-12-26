@@ -201,7 +201,7 @@ function mediaHTML(w){
   ${items.length>1?`<div class="media-choices">${items.map((id,i)=>`<button data-media="${i}" aria-pressed="${state.media===i}"><img src="${art(id,true)}" alt="${i?'Фото на одежде '+i:'Оригинал'}"></button>`).join('')}</div>`:''}`;
 }
 function trackGallery(type,w=null,detail=''){
-  window.galleryAnalytics?.track(type,w?'№ '+w.number+' '+w.title:'',detail);
+  window.galleryAnalytics?.track(type,w?'№ '+w.number+' '+w.title:'',w?[detail,'ID:'+w.id].filter(Boolean).join(' | '):detail);
 }
 function product(id,media=0,track=true){
   const w=find(id); if(!w)return;
@@ -622,7 +622,7 @@ function applyPublishedCatalog(cards){
   const changed=[];
   for(const w of works){
     const card=cards.get(String(w.id));
-    if(!card||card.number!==w.number||!card.title||card.group<0||!['продано','резерв','забронировано','в наличии','не уточнено','не продается'].includes(card.status))continue;
+    if(!card||!card.title||card.group<0||!['продано','резерв','забронировано','в наличии','не уточнено','не продается'].includes(card.status))continue;
     const {status,number,...fields}=card;
     const updates={...fields,sold:status==='продано',reserved:status==='резерв'||status==='забронировано',unavailable:status==='не продается'};
     if(Object.entries(updates).every(([key,value])=>key==='sold'||key==='reserved'||key==='unavailable'?Boolean(w[key])===value:w[key]===value))continue;
