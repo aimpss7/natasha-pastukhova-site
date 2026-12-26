@@ -118,12 +118,11 @@ function observeSoldStickers(){
     soldStickerObserver.observe(image);
   });
 }
-function newArrivalLabel(w){return w.newArrival?'<sup class="archive-addition" aria-label="Пополнение архива">(пополнение)</sup>':''}
 function card(w){
   return `<article class="card">
    <button class="open" data-open="${w.id}"><span class="num">№ ${w.number}</span>
    <span class="art${showsStatus(w)?' sold-art'+(w.reserved?' reserved-art':''):''}"><img src="${art(w.id,true)}" alt="" loading="${!mobile.matches&&[3925,3929,3927].includes(w.id)?'eager':'lazy'}">${statusSticker(w)}</span>
-   <span class="caption">${escapeHTML(w.title)}${newArrivalLabel(w)}</span><span class="grid-price">${w.format?`<span class="card-format">${escapeHTML(w.format)}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':w.unavailable?'Не продаётся':priceOf(w)}</span></span></button>
+   <span class="caption">${escapeHTML(w.title)}</span><span class="grid-price">${w.format?`<span class="card-format">${escapeHTML(w.format)}</span><span class="price-separator" aria-hidden="true">·</span>`:''}<span>${w.sold?'Продано':w.unavailable?'Не продаётся':priceOf(w)}</span></span></button>
    ${w.photos.length?`<button class="mini" data-open="${w.id}" data-photo="1" aria-label="Принт на одежде — ${escapeHTML(w.title)}" title="Посмотреть на одежде"><img loading="lazy" src="${art('p'+w.photos[0],true)}" alt=""></button>`:''}
   </article>`;
 }
@@ -213,7 +212,7 @@ function product(id,media=0,track=true){
     <div class="media">${mediaHTML(w)}</div>
     <div class="info">
       <div class="work-meta"><span>№ ${w.number}</span><span>${series[w.group].title}</span></div><div class="micro">Наталья Пастухова</div>
-      <h2 id="dialog-title">${escapeHTML(w.title)}${newArrivalLabel(w)}</h2>
+      <h2 id="dialog-title">${escapeHTML(w.title)}</h2>
 
       <dl>
         <div><dt>Год</dt><dd>${escapeHTML(w.year||'Уточняется')}</dd></div>
