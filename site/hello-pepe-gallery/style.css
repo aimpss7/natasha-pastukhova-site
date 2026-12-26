@@ -810,11 +810,7 @@ footer.colophon{padding-block:clamp(34px,5vw,68px) 20px}
 .product .actionbar .primary{min-height:50px;padding:12px 16px;font-size:var(--type-body)}
 
 
-/* Iconoteka — light stroke navigation pictograms. */
-.bar > a,.bar > button{gap:7px}
-.bar .nav-icon{width:24px;height:24px;fill:currentColor;stroke:none;pointer-events:none}
 @media(max-width:720px){
-  .bar > a,.bar > button{flex-direction:column;justify-content:center;align-items:center;gap:3px;line-height:1.15;min-height:44px}
-  .bar .home,.bar [data-help]{justify-content:center}
-  .bar .nav-icon{width:23px;height:23px}
+  .bar{grid-template-columns:auto auto auto;justify-content:space-between}
+  .bar .home{font-size:clamp(11px,3.15vw,13px)}
 }
