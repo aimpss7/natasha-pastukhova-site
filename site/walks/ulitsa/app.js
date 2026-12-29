@@ -1,28 +1,43 @@
 import * as T from './three.module.js'
 const all=[{"id":0,"hash":"#project/sea-stones","title":"Морские камушки","meta":"Анадырь, 2022","src":"media/work4.webp","photos":["media/work4.webp","media/work5.webp","media/work6.webp","media/work7.webp","media/work8.webp"],"type":"Пятиэтажный дом"},{"id":8,"hash":"#project/dushi-ne-chayu-ivanovo","title":"Души не чаю","meta":"Иваново, 2023","src":"media/work49.webp","photos":["media/work48.webp","media/work49.webp","media/work50.webp","media/work51.webp","media/work52.webp","media/work53.webp"],"type":"Панельная ограда"},{"id":3,"hash":"#project/mayak","title":"Маяк","meta":"Екатеринбург, 2025","src":"media/work73.jpg","photos":["media/work20.webp","media/work21.webp","media/work22.webp","media/work23.webp","media/work24.webp","media/work73.jpg"],"type":"Восьмигранная башня"},{"id":5,"hash":"#project/wooden-idols","title":"Деревянные идолы","meta":"Екатеринбург, 2022","src":"media/work29.webp","photos":["media/work29.webp","media/work30.webp","media/work31.webp","media/work32.webp","media/work33.webp","media/work34.webp","media/work35.webp"],"type":"Четыре резных столба"},{"id":4,"hash":"#project/moroshka","title":"Морошка","meta":"Анадырь, 2022","src":"media/work27.webp","photos":["media/work27.webp","media/work26.webp","media/work25.webp","media/work28.webp"],"type":"Торец жилого дома"},{"id":1,"hash":"#project/july","title":"Июль","meta":"Екатеринбург, 2021","src":"media/work9.webp","photos":["media/work9.webp","media/work10.webp","media/work11.webp","media/work12.webp","media/work13.webp"],"type":"Троллейбус"},{"id":6,"hash":"#project/neighbors","title":"Соседи","meta":"Екатеринбург, 2020","src":"media/work36.webp","photos":["media/work36.webp","media/work37.webp","media/work38.webp","media/work39.webp","media/work40.webp","media/work41.webp","media/work42.webp"],"type":"Дом с фронтоном"},{"id":19,"hash":"#project/shiva-and-his-tiger","title":"Шива и его тигр","meta":"Екатеринбург, 2020","src":"media/shiva-and-his-tiger-1.webp","photos":["media/shiva-and-his-tiger-1.webp","media/shiva-and-his-tiger-2.webp","media/shiva-and-his-tiger-3.webp","media/shiva-and-his-tiger-4.webp"],"type":"Интерьер"},{"id":20,"hash":"#project/cat-in-the-grass","title":"Кошка в высокой траве","meta":"Екатеринбург, 2019","src":"media/cat-in-the-grass-1.webp","photos":["media/cat-in-the-grass-1.webp","media/cat-in-the-grass-2.webp","media/cat-in-the-grass-3.webp","media/cat-in-the-grass-4.webp"],"type":"Дом с двускатной крышей"},{"id":21,"hash":"#project/to-grow","title":"Растить","meta":"Альметьевск, 2018","src":"media/to-grow-1.webp","photos":["media/to-grow-1.webp","media/to-grow-2.webp"],"type":"Торец дома"},{"id":7,"hash":"#project/dushi-ne-chayu-yaroslavl","title":"Души не чаю","meta":"Ярославль, 2023","src":"media/work44.webp","photos":["media/work43.webp","media/work44.webp","media/work45.webp","media/work46.webp","media/work47.webp"],"type":"Длинный фасад"},{"id":2,"hash":"#project/moon-cycle","title":"Цикл Луны","meta":"Певек, 2022","src":"media/work15.webp","photos":["media/work15.webp","media/work14.webp","media/work16.webp","media/work17.webp","media/work18.webp","media/work19.webp"],"type":"Три дома"},{"id":9,"hash":"#project/dushi-ne-chayu-vologda","title":"Души не чаю","meta":"Вологда, 2023","src":"media/work55.webp","photos":["media/work54.webp","media/work55.webp","media/work56.webp","media/work57.webp","media/work58.webp","media/work59.webp","media/work60.webp","media/work61.webp"],"type":"Набережная"},{"id":18,"hash":"#project/anadyr-hare","title":"Розовый заяц","meta":"Анадырь, 2022","src":"media/anadyr-2022-3.jpg","photos":["media/anadyr-2022-3.jpg"],"type":"Труба"},{"id":16,"hash":"#project/anadyr-dog","title":"Красная собака","meta":"Анадырь, 2022","src":"media/anadyr-2022-1.jpg","photos":["media/anadyr-2022-1.jpg"],"type":"Камень"},{"id":17,"hash":"#project/anadyr-hares","title":"Три зайца","meta":"Анадырь, 2022","src":"media/anadyr-2022-2.jpg","photos":["media/anadyr-2022-2.jpg"],"type":"Резервуар"},{"id":22,"hash":"#project/domestication-of-foxes","title":"Доместикация лис","meta":"Новосибирск, 2017","src":"media/domestication-of-foxes-1.webp","photos":["media/domestication-of-foxes-1.webp","media/domestication-of-foxes-2.webp"],"type":"Кирпичная стена"}], paths={"4":"media/work4.webp","9":"media/work9.webp","10":"media/work10.webp","11":"media/work11.webp","12":"media/work12.webp","13":"media/work13.webp","14":"media/work14.webp","15":"media/work15.webp","16":"media/work16.webp","21":"media/work21.webp","23":"media/work23.webp","27":"media/work27.webp","34":"media/work34.webp","36":"media/work36.webp","43":"media/work43.webp","48":"media/work48.webp","49":"media/work49.webp","53":"media/work53.webp","54":"media/work54.webp","55":"media/work55.webp","60":"media/work60.webp","73":"media/work73.jpg","shiva-and-his-tiger-1":"media/shiva-and-his-tiger-1.webp","cat-in-the-grass-1":"media/cat-in-the-grass-1.webp","to-grow-2":"media/to-grow-2.webp","domestication-of-foxes-1":"media/domestication-of-foxes-1.webp","anadyr-2022-1":"media/anadyr-2022-1.jpg","anadyr-2022-2":"media/anadyr-2022-2.jpg","anadyr-2022-3":"media/anadyr-2022-3.jpg"};
+const windows={"4":[1.8577649,1.7540173,-0.3497823,-0.6118665],"9":[1.5841584,2.3242507,-0.4381188,-0.4523161],"12":[3.0548926,1.5622711,-0.6634845,-0.2692308],"14":[1.3101331,1.4165975,-0.1484135,-0.2514523],"15":[1.3704497,1.4602224,-0.1948608,-0.2318221],"16":[1.3733906,1.4960561,-0.1920601,-0.260298],"21":[3.0331754,1.1106771,-1.0521327,-0.1106771],"23":[3.4688347,1.4,-1.0921409,-0.1934426],"27":[2.2735346,1.3123077,-0.7353464,-0.2030769],"34":[2.1843003,1.8532819,-0.5870307,-0.4131274],"36":[5.2674897,2.6938202,-2.5102881,-0.7724719],"43":[1.1034483,8.7040816,-0.0775862,-2.9387755],"48":[4,9.4777778,-1.859375,-4.5222222],"49":[1.007081,3.8949772,-0.0055075,-1.5022831],"53":[1.0118577,6.3656716,-0.0031621,-2.4701493],"54":[1,4.3080808,0,-1.5606061],"55":[1,1.3561208,0,-0.1526232],"60":[1.2178877,3.1828358,-0.0085633,-0.6529851],"73":[9.8901099,6.2827225,-4.510989,-2.460733],"shiva-and-his-tiger-1":[1.1744966,1.4471299,-0.0151007,-0.4274924],"cat-in-the-grass-1":[1.4629049,1.8772636,-0.2497388,-0.2273642],"anadyr-2022-2":[1.6223067,1.3973799,-0.243346,-0.3260553],"anadyr-2022-3":[1.0010428,2.3272727,-0.0010428,-0.9127273]}
 const $=q=>document.querySelector(q),pi=Math.PI,{sin,cos}=Math,mobile=true,solid=()=>{},pair=location.search.includes('pair')
 const route=pair?all.slice(0,2):all, count=route.length
 
 let seed=304,rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 const canvas=$('canvas'),range=$('input'),motion=matchMedia('(prefers-reduced-motion: reduce)')
 for(const [i,n] of route.entries()){
- let a=document.createElement('a');a.href=n.hash;a.innerHTML='<img loading="lazy" alt="" src="'+n.src+'">'+n.title+'<small>'+n.meta+'</small>'
+ let a=document.createElement('a');a.href=n.hash;a.innerHTML='<span class="thumb" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*25+'%" aria-hidden="true"></span>'+n.title+'<small>'+n.meta+'</small>'
  a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();go(i,true);window.scrollTo(0,0);canvas.focus({preventScroll:true})}
  $('#works').append(a)
 }
+const showIndex=()=>$('#works').style.setProperty('--thumbs','url(lite/catalog.webp)')
+if('IntersectionObserver' in window){
+ const io=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){showIndex();io.disconnect()}
+ })
+ io.observe($('#works'))
+}else showIndex()
 
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1,.13,540)
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer.shadowMap.autoUpdate=false
 const sun=new T.DirectionalLight(0xfff0d7,2.25)
 scene.add(new T.HemisphereLight(0xfffaff,0xe6d9cd,1.86),sun,sun.target)
-sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth<740?768:1536)
+sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth<740?768:1024)
 sun.shadow.normalBias=.021;sun.shadow.bias=-.0002
 const loader=new T.TextureLoader(),cache={},art={}
 let group=scene,ready=false,queued=false
 function tex(n){if(cache[n])return cache[n]
- let t=loader.load(paths[n]||'media/'+n+'.webp',draw)
- t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.wrapS=t.wrapT=T.RepeatWrapping
+ let t=loader.load('lite/'+n+'.webp',()=>{
+  if(String(n).includes('leaves'))renderer.shadowMap.needsUpdate=true
+  draw()
+ })
+ t.colorSpace=T.SRGBColorSpace;t.anisotropy=paths[n]?4:2
+ if(!paths[n])t.wrapS=t.wrapT=T.RepeatWrapping
+ if(windows[n]){
+  let [sx,sy,tx,ty]=windows[n];t.repeat.set(sx,sy);t.offset.set(tx,ty)
+ }
  return cache[n]=t
 }
 function mat(color,n,opt={}){return new T.MeshLambertMaterial({color,map:n?tex(n):null,...opt})}
@@ -241,7 +256,9 @@ shade.opacity=.56
 const len=x+200
 box(asphalt,x/2,-.127,7.3,len,.16,6.4,4);box(paving,x/2,-.04,3.06,len,.08,2.11,2.45)
 for(let z of [4.08,10.45])box(cream,x/2,.013,z,len,.095,.16)
-for(let i=-100;i<x+100;i+=4)box(cream,i,-.043,7.32,1.97,.012,.096)
+const marks=new T.InstancedMesh(new T.BoxGeometry(1.97,.012,.096),cream,Math.ceil(len/4))
+for(let i=0;i<marks.count;i++)marks.setMatrixAt(i,new T.Matrix4().makeTranslation(i*4-100,-.043,7.32))
+marks.receiveShadow=true;scene.add(marks)
 function build(n){
  group=n.g;const {id,w,h}=n
  if(id===0){
@@ -535,7 +552,7 @@ function makeRider(){
 
 
 const rider=makeRider()
-let tick=0,ride=null
+let tick=0,ride=null,shadowX=Infinity,shadowExtent=0,visibleMask=0
 function frame(time){
  queued=false
  const dt=Math.max(.006,Math.min(.11,(time-tick)/1000))
@@ -556,14 +573,20 @@ function frame(time){
  const [v,y,elev,yaw,z,offset,clearance]=q.map((p,k)=>p+(r[k]-p)*t)
  const d=v/(2*Math.tan(camera.fov*pi/360)),h=d*cos(elev)
  camera.position.set(at+offset+h*sin(yaw),y+d*sin(elev),z+h*cos(yaw));camera.lookAt(at+offset,y,z)
- let radius=Math.max(10,v*camera.aspect*.96+9)
- for(const k of route){
+ let radius=Math.max(10,v*camera.aspect*.96+9),mask=0
+ for(const [index,k] of route.entries()){
  k.g.visible=Math.abs(at-k.x)<radius+k.w*.5
+ if(k.g.visible)mask|=1<<index
  if(k.g.visible&&!k.built)build(k)
  }
+ // Buildings and trees are stationary. Reuse their shadow map as the camera travels.
  const extent=Math.max(4,Math.min(47,v*Math.max(1,camera.aspect)*.75))
- sun.position.set(at-25,37,18);sun.target.position.set(at,0,0)
- Object.assign(sun.shadow.camera,{left:-extent,right:extent,bottom:-extent,top:extent,near:.1,far:115});sun.shadow.camera.updateProjectionMatrix()
+ if(mask!==visibleMask||Math.abs(shadowX-at)>.2*extent||extent>shadowExtent*.93||extent<shadowExtent*.56){
+  visibleMask=mask;shadowX=at;shadowExtent=extent*1.17
+  sun.position.set(at-25,37,18);sun.target.position.set(at,0,0)
+  Object.assign(sun.shadow.camera,{left:-shadowExtent,right:shadowExtent,bottom:-shadowExtent,top:shadowExtent,near:.1,far:115});sun.shadow.camera.updateProjectionMatrix()
+  renderer.shadowMap.needsUpdate=true
+ }
  renderer.render(scene,camera)
  if(location.search.includes('qa'))window.inspectRider=rider.stats
  range.value=goal
@@ -608,7 +631,13 @@ canvas.addEventListener('pointermove',e=>{if(!drag&&e.pointerType==='mouse')canv
 motion.addEventListener('change',()=>{ride=null;at=goal;rider.reset();draw()})
 canvas.addEventListener('wheel',e=>{if(e.ctrlKey||(!e.shiftKey&&Math.abs(e.deltaX)<=Math.abs(e.deltaY)))return
  e.preventDefault();move(goal+(e.deltaX||e.deltaY)*(e.deltaMode===1?16:1)*pose(route[active])[0]/canvas.clientHeight)},{passive:false})
-function resize(){camera.aspect=canvas.clientWidth/canvas.clientHeight;camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()}
+function resize(){
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ if(!w||!h)return
+ camera.aspect=w/h;camera.updateProjectionMatrix()
+ renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,1.65,Math.sqrt(1800000/(w*h))))
+ draw()
+}
 new ResizeObserver(resize).observe(canvas)
 window.onhashchange=()=>{let idx=route.findIndex(k=>k.hash===location.hash);if(idx>=0){go(idx,true);window.scrollTo(0,0)}}
 ready=true;resize();go(Math.max(0,route.findIndex(n=>n.hash===location.hash)),true)
